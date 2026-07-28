@@ -28,6 +28,17 @@ npm run build
 npm run preview
 ```
 
+## Environment Variables
+Create a `.env` file in `frontend/dashboard-app` if you want to override defaults:
+
+```bash
+VITE_APPROVAL_GATEWAY_BASE_URL=http://127.0.0.1:8787
+VITE_TRIAGE_REPORT_URL=https://github.com/lrrecords/ai-business-engine/blob/main/docs/REPO-TRIAGE-REPORT.md
+VITE_AUDIT_TRAIL_URL=https://github.com/lrrecords/ai-business-engine/blob/main/docs/REPO-OPS-RUNBOOK.md
+```
+
+Defaults are used automatically when variables are not provided.
+
 ## Next Integration Steps
 1. Wire approvals and escalations API calls.
 2. Connect repo triage summary to generated report metadata.

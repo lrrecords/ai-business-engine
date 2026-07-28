@@ -3,12 +3,36 @@ import type { FormEvent } from 'react'
 import './App.css'
 
 type Idea = {
+  requestId?: string
+  status?: string
   title: string
   business: string
   priority: string
   risk: string
   outcome: string
 }
+
+type ApprovalRecord = {
+  requestId: string
+  status: string
+}
+
+type ApprovalListResponse = {
+  count: number
+  items: ApprovalRecord[]
+}
+
+const APPROVAL_GATEWAY_BASE_URL =
+  (import.meta.env.VITE_APPROVAL_GATEWAY_BASE_URL as string | undefined)?.trim() ||
+  'http://127.0.0.1:8787'
+
+const TRIAGE_REPORT_URL =
+  (import.meta.env.VITE_TRIAGE_REPORT_URL as string | undefined)?.trim() ||
+  'https://github.com/lrrecords/ai-business-engine/blob/main/docs/REPO-TRIAGE-REPORT.md'
+
+const AUDIT_TRAIL_URL =
+  (import.meta.env.VITE_AUDIT_TRAIL_URL as string | undefined)?.trim() ||
+  'https://github.com/lrrecords/ai-business-engine/blob/main/docs/REPO-OPS-RUNBOOK.md'
 
 const businesses = [
   { name: 'LR Records', health: 'Healthy', trend: '+8.3%', openIncidents: 0 },
@@ -26,6 +50,10 @@ const kpis = [
 function App() {
   const [ideas, setIdeas] = useState<Idea[]>([])
   const [toast, setToast] = useState('')
+  const [isSubmittingIdea, setIsSubmittingIdea] = useState(false)
+  const [isRefreshing, setIsRefreshing] = useState(false)
+  const [approvalCount, setApprovalCount] = useState<number | null>(null)
+  const [lastGatewayStatus, setLastGatewayStatus] = useState('Unknown')
   const toastTimerRef = useRef<number | null>(null)
 
   const latestIdea = useMemo(() => ideas[0], [ideas])
@@ -38,7 +66,41 @@ function App() {
     toastTimerRef.current = window.setTimeout(() => setToast(''), 2200)
   }
 
-  const onIdeaSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const openExternal = (url: string) => {
+    window.open(url, '_blank', 'noopener,noreferrer')
+  }
+
+  const refreshApprovals = async () => {
+    setIsRefreshing(true)
+    try {
+      const healthResponse = await fetch(`${APPROVAL_GATEWAY_BASE_URL}/health`)
+      if (!healthResponse.ok) {
+        throw new Error(`health check failed (${healthResponse.status})`)
+      }
+
+      const approvalsResponse = await fetch(`${APPROVAL_GATEWAY_BASE_URL}/api/approvals`)
+      if (!approvalsResponse.ok) {
+        throw new Error(`approvals fetch failed (${approvalsResponse.status})`)
+      }
+
+      const body = (await approvalsResponse.json()) as ApprovalListResponse
+      setApprovalCount(body.count)
+      setLastGatewayStatus('Online')
+      showToast(`Refreshed approvals (${body.count} total)`)
+    } catch (error) {
+      setLastGatewayStatus('Offline')
+      const message = error instanceof Error ? error.message : 'unknown error'
+      showToast(`Refresh failed: ${message}`)
+    } finally {
+      setIsRefreshing(false)
+    }
+  }
+
+  const openApprovals = () => {
+    openExternal(`${APPROVAL_GATEWAY_BASE_URL}/api/approvals`)
+  }
+
+  const onIdeaSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     const form = new FormData(event.currentTarget)
     const payload: Idea = {
@@ -48,9 +110,43 @@ function App() {
       risk: String(form.get('risk') || 'Medium'),
       outcome: String(form.get('outcome') || ''),
     }
-    setIdeas((prev) => [payload, ...prev].slice(0, 8))
-    event.currentTarget.reset()
-    showToast(`Queued: ${payload.title} (${payload.business})`)
+
+    setIsSubmittingIdea(true)
+    try {
+      const response = await fetch(`${APPROVAL_GATEWAY_BASE_URL}/api/approvals`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          channel: ['telegram', 'whatsapp'],
+          actionType: 'idea_intake',
+          risk: payload.risk.toLowerCase(),
+          message: `New idea submission: ${payload.title}`,
+          metadata: {
+            business: payload.business,
+            priority: payload.priority,
+            outcome: payload.outcome,
+          },
+        }),
+      })
+
+      if (!response.ok) {
+        throw new Error(`submit failed (${response.status})`)
+      }
+
+      const approval = (await response.json()) as ApprovalRecord
+      setIdeas((prev) => [{ ...payload, requestId: approval.requestId, status: approval.status }, ...prev].slice(0, 8))
+      setLastGatewayStatus('Online')
+      setApprovalCount((prev) => (prev === null ? 1 : prev + 1))
+      event.currentTarget.reset()
+      showToast(`Queued approval ${approval.requestId.slice(0, 8)} for ${payload.title}`)
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'unknown error'
+      showToast(`Queue failed: ${message}`)
+    } finally {
+      setIsSubmittingIdea(false)
+    }
   }
 
   return (
@@ -61,10 +157,18 @@ function App() {
         <div>
           <p className="kicker">ai-business-engine</p>
           <h1>Command Center</h1>
+          <p className="mini-note status-line">
+            Approval Gateway: <span className={`pill ${lastGatewayStatus === 'Online' ? 'ok' : 'bad'}`}>{lastGatewayStatus}</span>
+            {approvalCount !== null ? ` | Approvals: ${approvalCount}` : ''}
+          </p>
         </div>
         <div className="topbar-actions">
-          <button className="btn ghost">Refresh</button>
-          <button className="btn primary">Open Approvals</button>
+          <button className="btn ghost" onClick={refreshApprovals} disabled={isRefreshing}>
+            {isRefreshing ? 'Refreshing...' : 'Refresh'}
+          </button>
+          <button className="btn primary" onClick={openApprovals}>
+            Open Approvals
+          </button>
         </div>
       </header>
 
@@ -131,13 +235,13 @@ function App() {
                   </select>
                 </label>
               </div>
-              <button type="submit" className="btn primary wide">
-                Send to Agent Build Queue
+              <button type="submit" className="btn primary wide" disabled={isSubmittingIdea}>
+                {isSubmittingIdea ? 'Submitting...' : 'Send to Agent Build Queue'}
               </button>
             </form>
             <div className="mini-note">
               {latestIdea
-                ? `Latest idea: ${latestIdea.title} (${latestIdea.business}, ${latestIdea.priority})`
+                ? `Latest idea: ${latestIdea.title} (${latestIdea.business}, ${latestIdea.priority})${latestIdea.requestId ? ` | Request ${latestIdea.requestId.slice(0, 8)}` : ''}`
                 : 'No submitted ideas yet in this session.'}
             </div>
           </article>
@@ -221,7 +325,9 @@ function App() {
             <h3>Repo Intelligence</h3>
             <p>Integrate: 27 | Watch: 62 | Discard: 11</p>
             <p className="mini-note">Latest triage is approval-gated and audit tracked.</p>
-            <button className="btn ghost wide">Open Triage Report</button>
+            <button className="btn ghost wide" onClick={() => openExternal(TRIAGE_REPORT_URL)}>
+              Open Triage Report
+            </button>
           </article>
 
           <article className="panel">
@@ -229,7 +335,9 @@ function App() {
             <p className="metric small">4h 35m saved today</p>
             <p>Tasks completed: 38</p>
             <p>Approval SLA avg: 6m 12s</p>
-            <button className="btn ghost wide">Open Audit Trail</button>
+            <button className="btn ghost wide" onClick={() => openExternal(AUDIT_TRAIL_URL)}>
+              Open Audit Trail
+            </button>
           </article>
         </section>
       </main>
