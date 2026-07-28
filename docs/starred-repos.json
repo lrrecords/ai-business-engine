@@ -1,0 +1,902 @@
+[
+  {
+    "full_name": "lrrecords/maestro-ai",
+    "html_url": "https://github.com/lrrecords/maestro-ai",
+    "description": "\"Multi-agent AI business operating system for independent music labels\"",
+    "language": "Python",
+    "stargazers_count": 2,
+    "updated_at": "2026-07-20T12:16:25Z",
+    "license": "MIT"
+  },
+  {
+    "full_name": "multica-ai/andrej-karpathy-skills",
+    "html_url": "https://github.com/multica-ai/andrej-karpathy-skills",
+    "description": "A single CLAUDE.md file to improve Claude Code behavior, derived from Andrej Karpathy's observations on LLM coding pitfalls.",
+    "language": null,
+    "stargazers_count": 196899,
+    "updated_at": "2026-07-28T03:33:20Z",
+    "license": null
+  },
+  {
+    "full_name": "alirezarezvani/claude-skills",
+    "html_url": "https://github.com/alirezarezvani/claude-skills",
+    "description": "345 Claude Code skills & agent skills & plugins (30+ Agents, 70+ custom commands, 330+ skills, customizable references, scripts)for Claude Code, Codex, Gemini CLI, Cursor, and 8 more coding agents ΓÇö engineering, marketing, product, compliance, C-level advisory, research, business operations, commercial & finance, and your daily productivity skills.",
+    "language": "Python",
+    "stargazers_count": 23322,
+    "updated_at": "2026-07-28T03:32:27Z",
+    "license": "MIT"
+  },
+  {
+    "full_name": "DigitalPlatDev/FreeDomain",
+    "html_url": "https://github.com/DigitalPlatDev/FreeDomain",
+    "description": "DigitalPlat FreeDomain: Free Domain For Everyone",
+    "language": null,
+    "stargazers_count": 189057,
+    "updated_at": "2026-07-28T03:30:08Z",
+    "license": "AGPL-3.0"
+  },
+  {
+    "full_name": "ohad6k/VibeRaven",
+    "html_url": "https://github.com/ohad6k/VibeRaven",
+    "description": "The open-source cockpit for AI coding agents. Map your repo, control what your agents can touch, and see what changed before you ship.",
+    "language": "JavaScript",
+    "stargazers_count": 31,
+    "updated_at": "2026-07-23T04:50:02Z",
+    "license": "MIT"
+  },
+  {
+    "full_name": "yachitguliani/personal-assitant",
+    "html_url": "https://github.com/yachitguliani/personal-assitant",
+    "description": "NEURON OS ΓÇö personal AI assistant. Deploy waitlist: https://render.com/deploy?repo=https://github.com/yachitguliani/personal-assitant",
+    "language": "TypeScript",
+    "stargazers_count": 15,
+    "updated_at": "2026-07-10T17:00:35Z",
+    "license": "MIT"
+  },
+  {
+    "full_name": "bybit-exchange/trading-mcp",
+    "html_url": "https://github.com/bybit-exchange/trading-mcp",
+    "description": null,
+    "language": "TypeScript",
+    "stargazers_count": 23,
+    "updated_at": "2026-07-24T12:35:56Z",
+    "license": "MIT"
+  },
+  {
+    "full_name": "freqtrade/freqtrade",
+    "html_url": "https://github.com/freqtrade/freqtrade",
+    "description": "Free, open source crypto trading bot",
+    "language": "Python",
+    "stargazers_count": 52686,
+    "updated_at": "2026-07-28T03:25:51Z",
+    "license": "GPL-3.0"
+  },
+  {
+    "full_name": "Open-Trader/opentrader",
+    "html_url": "https://github.com/Open-Trader/opentrader",
+    "description": "≡ƒñû Open-source crypto trading bot | ≡ƒôê DCA & GRID strategies | Γ£¿ UI | Γ¡É Star to support the project!",
+    "language": "TypeScript",
+    "stargazers_count": 2769,
+    "updated_at": "2026-07-28T01:38:00Z",
+    "license": "Apache-2.0"
+  },
+  {
+    "full_name": "koulaxizis/reaper",
+    "html_url": "https://github.com/koulaxizis/reaper",
+    "description": "My personal collection of presets for ReaPlugs & JS Effects",
+    "language": null,
+    "stargazers_count": 78,
+    "updated_at": "2026-07-25T05:15:15Z",
+    "license": null
+  },
+  {
+    "full_name": "google/agents-cli",
+    "html_url": "https://github.com/google/agents-cli",
+    "description": "The CLI and skills that turn any coding assistant into an expert at creating, evaluating, and deploying AI agents on Google Cloud.",
+    "language": "Python",
+    "stargazers_count": 5387,
+    "updated_at": "2026-07-28T03:08:34Z",
+    "license": "Apache-2.0"
+  },
+  {
+    "full_name": "anthropics/financial-services",
+    "html_url": "https://github.com/anthropics/financial-services",
+    "description": null,
+    "language": "Python",
+    "stargazers_count": 33845,
+    "updated_at": "2026-07-28T03:24:25Z",
+    "license": "Apache-2.0"
+  },
+  {
+    "full_name": "Drakkar-Software/OctoBot",
+    "html_url": "https://github.com/Drakkar-Software/OctoBot",
+    "description": "Free open source crypto trading bot to automate AI, Grid, DCA and TradingView strategies on Binance, Hyperliquid and 15+ exchanges, with a simple interface.",
+    "language": "Python",
+    "stargazers_count": 6268,
+    "updated_at": "2026-07-28T01:34:14Z",
+    "license": "GPL-3.0"
+  },
+  {
+    "full_name": "elder-plinius/G0DM0D3",
+    "html_url": "https://github.com/elder-plinius/G0DM0D3",
+    "description": "LIBERATED AI CHAT",
+    "language": "TypeScript",
+    "stargazers_count": 9913,
+    "updated_at": "2026-07-28T02:16:55Z",
+    "license": "AGPL-3.0"
+  },
+  {
+    "full_name": "nexu-io/open-design",
+    "html_url": "https://github.com/nexu-io/open-design",
+    "description": "≡ƒÄ¿ The open-source Claude Design alternative. ≡ƒûÑ∩╕Å Local-first desktop app. ≡ƒû╝∩╕Å Your coding agent becomes the design engine: prototypes, landing pages, dashboards, slides, images & video ΓÇö real files, HTML/PDF/PPTX/MP4 export. ≡ƒñû Claude Code / Codex / Cursor / Gemini / OpenCode / Qwen & 20+ CLIs via BYOK.",
+    "language": "TypeScript",
+    "stargazers_count": 82011,
+    "updated_at": "2026-07-28T03:34:03Z",
+    "license": "Apache-2.0"
+  },
+  {
+    "full_name": "warpdotdev/warp",
+    "html_url": "https://github.com/warpdotdev/warp",
+    "description": "Warp is an agentic development environment, born out of the terminal.",
+    "language": "Rust",
+    "stargazers_count": 63725,
+    "updated_at": "2026-07-28T03:21:59Z",
+    "license": "AGPL-3.0"
+  },
+  {
+    "full_name": "walkinglabs/awesome-harness-engineering",
+    "html_url": "https://github.com/walkinglabs/awesome-harness-engineering",
+    "description": "≡ƒ¢á∩╕Å Awesome tools & guides for harness engineering.",
+    "language": null,
+    "stargazers_count": 3699,
+    "updated_at": "2026-07-27T17:07:58Z",
+    "license": "NOASSERTION"
+  },
+  {
+    "full_name": "wadadawadada/blackbox_node",
+    "html_url": "https://github.com/wadadawadada/blackbox_node",
+    "description": "Off-grid mesh node with local AI TAK integration and Bitcoin Cashu payments built on Meshtastic",
+    "language": "JavaScript",
+    "stargazers_count": 160,
+    "updated_at": "2026-07-26T00:43:04Z",
+    "license": "NOASSERTION"
+  },
+  {
+    "full_name": "cryptomotifs/cipher-starter",
+    "html_url": "https://github.com/cryptomotifs/cipher-starter",
+    "description": "Solo Crypto Quant Starter Kit",
+    "language": "HTML",
+    "stargazers_count": 3,
+    "updated_at": "2026-07-06T07:40:44Z",
+    "license": null
+  },
+  {
+    "full_name": "wangzhe3224/awesome-systematic-trading",
+    "html_url": "https://github.com/wangzhe3224/awesome-systematic-trading",
+    "description": "A curated list of insanely awesome libraries, packages and resources for systematic trading. Crypto, Stock, Futures, Options, CFDs, FX, and more | ΘçÅσîûΣ║ñµÿô | ΘçÅσîûµèòΦ╡ä",
+    "language": "HTML",
+    "stargazers_count": 4537,
+    "updated_at": "2026-07-28T00:10:12Z",
+    "license": "MIT"
+  },
+  {
+    "full_name": "davepoon/buildwithclaude",
+    "html_url": "https://github.com/davepoon/buildwithclaude",
+    "description": "A single hub to find Claude Skills, Agents, Commands, Hooks, Plugins, and Marketplace collections to extend Claude Code, Claude Desktop, Agent SDK and OpenClaw",
+    "language": "TypeScript",
+    "stargazers_count": 3224,
+    "updated_at": "2026-07-28T02:04:18Z",
+    "license": "MIT"
+  },
+  {
+    "full_name": "vijaythecoder/awesome-claude-agents",
+    "html_url": "https://github.com/vijaythecoder/awesome-claude-agents",
+    "description": "An orchestrated sub agent dev team powered by claude code",
+    "language": null,
+    "stargazers_count": 4356,
+    "updated_at": "2026-07-27T08:00:57Z",
+    "license": "MIT"
+  },
+  {
+    "full_name": "BehiSecc/awesome-claude-skills",
+    "html_url": "https://github.com/BehiSecc/awesome-claude-skills",
+    "description": "A curated list of Claude Skills.",
+    "language": null,
+    "stargazers_count": 9845,
+    "updated_at": "2026-07-28T02:47:20Z",
+    "license": null
+  },
+  {
+    "full_name": "obra/superpowers-marketplace",
+    "html_url": "https://github.com/obra/superpowers-marketplace",
+    "description": "Curated Claude Code plugin marketplace",
+    "language": null,
+    "stargazers_count": 1174,
+    "updated_at": "2026-07-27T07:37:03Z",
+    "license": "MIT"
+  },
+  {
+    "full_name": "obra/superpowers",
+    "html_url": "https://github.com/obra/superpowers",
+    "description": "An agentic skills framework & software development methodology that works.",
+    "language": "Shell",
+    "stargazers_count": 262203,
+    "updated_at": "2026-07-28T03:33:46Z",
+    "license": "MIT"
+  },
+  {
+    "full_name": "danielrosehill/Claude-Code-Projects-Index",
+    "html_url": "https://github.com/danielrosehill/Claude-Code-Projects-Index",
+    "description": "An index of my Claude Code related repos including a wide variety of starter templates for using Claude Code for common and more imaginative purposes!",
+    "language": "Astro",
+    "stargazers_count": 516,
+    "updated_at": "2026-07-27T06:46:05Z",
+    "license": null
+  },
+  {
+    "full_name": "ccplugins/awesome-claude-code-plugins",
+    "html_url": "https://github.com/ccplugins/awesome-claude-code-plugins",
+    "description": "Awesome Claude Code plugins ΓÇö a curated list of slash commands, subagents, MCP servers, and hooks for Claude Code",
+    "language": "Python",
+    "stargazers_count": 892,
+    "updated_at": "2026-07-25T17:13:58Z",
+    "license": "Apache-2.0"
+  },
+  {
+    "full_name": "webfuse-com/awesome-claude",
+    "html_url": "https://github.com/webfuse-com/awesome-claude",
+    "description": "A curated list of awesome things related to Anthropic Claude",
+    "language": "TypeScript",
+    "stargazers_count": 1592,
+    "updated_at": "2026-07-27T18:41:58Z",
+    "license": "CC0-1.0"
+  },
+  {
+    "full_name": "langgptai/awesome-claude-prompts",
+    "html_url": "https://github.com/langgptai/awesome-claude-prompts",
+    "description": "This repo includes Claude prompt curation to use Claude better.",
+    "language": null,
+    "stargazers_count": 5366,
+    "updated_at": "2026-07-27T12:00:19Z",
+    "license": null
+  },
+  {
+    "full_name": "composio-community/awesome-claude-plugins",
+    "html_url": "https://github.com/composio-community/awesome-claude-plugins",
+    "description": "A curated list of Plugins that let you extend Claude Code with custom commands, agents, hooks, and MCP servers through the plugin system.",
+    "language": "JavaScript",
+    "stargazers_count": 1847,
+    "updated_at": "2026-07-27T15:20:05Z",
+    "license": null
+  },
+  {
+    "full_name": "hesreallyhim/awesome-claude-code",
+    "html_url": "https://github.com/hesreallyhim/awesome-claude-code",
+    "description": "A hand-picked collection of the finest of resources for the most awesome of agents, Claude Code, the undisputed champion of coding companions, from the unstoppable team at Anthropic PBC. A delectable showcase of top tier skills, ambidextrous agents, scintillating status lines, top notch developer tooling, and also we have plugins",
+    "language": "Python",
+    "stargazers_count": 51107,
+    "updated_at": "2026-07-28T03:28:56Z",
+    "license": "NOASSERTION"
+  },
+  {
+    "full_name": "ComposioHQ/awesome-claude-skills",
+    "html_url": "https://github.com/ComposioHQ/awesome-claude-skills",
+    "description": "A curated list of awesome Claude Skills, resources, and tools for customizing Claude AI workflows",
+    "language": "Python",
+    "stargazers_count": 71089,
+    "updated_at": "2026-07-28T03:17:54Z",
+    "license": null
+  },
+  {
+    "full_name": "heygen-com/hyperframes",
+    "html_url": "https://github.com/heygen-com/hyperframes",
+    "description": "Write HTML. Render video. Built for agents.",
+    "language": "TypeScript",
+    "stargazers_count": 38132,
+    "updated_at": "2026-07-28T03:27:47Z",
+    "license": "Apache-2.0"
+  },
+  {
+    "full_name": "Anil-matcha/Open-Generative-AI",
+    "html_url": "https://github.com/Anil-matcha/Open-Generative-AI",
+    "description": "Unrestricted Open-source alternative to AI video platforms ΓÇö Free AI image & video generation studio with 500+ models (Flux, Midjourney, Kling, Sora, Veo). No content filters. Self-hosted, MIT licensed.",
+    "language": "JavaScript",
+    "stargazers_count": 25001,
+    "updated_at": "2026-07-28T03:24:46Z",
+    "license": "MIT"
+  },
+  {
+    "full_name": "jo-inc/camofox-browser",
+    "html_url": "https://github.com/jo-inc/camofox-browser",
+    "description": "Stealth headless browser for AI agents ΓÇö bypass Cloudflare, bot detection, and anti-scraping. Drop-in Puppeteer/Playwright replacement.",
+    "language": "JavaScript",
+    "stargazers_count": 8128,
+    "updated_at": "2026-07-28T00:00:07Z",
+    "license": "MIT"
+  },
+  {
+    "full_name": "Fincept-Corporation/FinceptTerminal",
+    "html_url": "https://github.com/Fincept-Corporation/FinceptTerminal",
+    "description": "FinceptTerminal is a modern finance application offering advanced market analytics, investment research, and economic data tools, designed for interactive exploration and data-driven decision-making in a user-friendly environment.",
+    "language": "C++",
+    "stargazers_count": 29244,
+    "updated_at": "2026-07-28T03:31:00Z",
+    "license": "NOASSERTION"
+  },
+  {
+    "full_name": "HKUDS/Vibe-Trading",
+    "html_url": "https://github.com/HKUDS/Vibe-Trading",
+    "description": "\"Vibe-Trading: Your Personal Trading Agent\"",
+    "language": "Python",
+    "stargazers_count": 28125,
+    "updated_at": "2026-07-28T03:32:12Z",
+    "license": "MIT"
+  },
+  {
+    "full_name": "The-Swarm-Corporation/AutoHedge",
+    "html_url": "https://github.com/The-Swarm-Corporation/AutoHedge",
+    "description": "Build your autonomous hedge fund in minutes. AutoHedge harnesses the power of swarm intelligence and AI agents to automate market analysis, risk management, and trade execution.",
+    "language": "Python",
+    "stargazers_count": 4043,
+    "updated_at": "2026-07-28T02:29:53Z",
+    "license": "MIT"
+  },
+  {
+    "full_name": "TukanStudios/TUKAN_STUDIOS_PLUGINS",
+    "html_url": "https://github.com/TukanStudios/TUKAN_STUDIOS_PLUGINS",
+    "description": "JSFX Plugins for Reaper",
+    "language": "HTML",
+    "stargazers_count": 352,
+    "updated_at": "2026-07-25T04:03:44Z",
+    "license": null
+  },
+  {
+    "full_name": "ReaTeam/ReaScripts",
+    "html_url": "https://github.com/ReaTeam/ReaScripts",
+    "description": "Community-maintained collection of scripts for REAPER",
+    "language": "Lua",
+    "stargazers_count": 399,
+    "updated_at": "2026-07-27T20:39:53Z",
+    "license": null
+  },
+  {
+    "full_name": "reaper-oss/sws",
+    "html_url": "https://github.com/reaper-oss/sws",
+    "description": "The SWS extension is a collection of features that seamlessly integrate into REAPER, the Digital Audio Workstation (DAW) software by Cockos, Inc",
+    "language": "C++",
+    "stargazers_count": 564,
+    "updated_at": "2026-07-06T14:03:07Z",
+    "license": "MIT"
+  },
+  {
+    "full_name": "flarkflarkflark/STEMwerk-reaper",
+    "html_url": "https://github.com/flarkflarkflark/STEMwerk-reaper",
+    "description": "STEM separation for Reaper",
+    "language": "Lua",
+    "stargazers_count": 60,
+    "updated_at": "2026-07-26T18:05:43Z",
+    "license": "MIT"
+  },
+  {
+    "full_name": "KagamiDigital/salt-autofi",
+    "html_url": "https://github.com/KagamiDigital/salt-autofi",
+    "description": null,
+    "language": "JavaScript",
+    "stargazers_count": 6,
+    "updated_at": "2026-07-11T08:19:03Z",
+    "license": null
+  },
+  {
+    "full_name": "firecrawl/web-agent",
+    "html_url": "https://github.com/firecrawl/web-agent",
+    "description": "≡ƒöÑ Open-source web data agent optimized for structured web research",
+    "language": "TypeScript",
+    "stargazers_count": 1141,
+    "updated_at": "2026-07-27T16:40:51Z",
+    "license": "MIT"
+  },
+  {
+    "full_name": "HariSekhon/Knowledge-Base",
+    "html_url": "https://github.com/HariSekhon/Knowledge-Base",
+    "description": "Large Tech Knowledge Base from 20 years in DevOps, Linux, Cloud, Big Data, AWS, GCP and international Consulting including extensive Travel Tips around the world",
+    "language": "Shell",
+    "stargazers_count": 360,
+    "updated_at": "2026-07-25T17:02:06Z",
+    "license": "MIT"
+  },
+  {
+    "full_name": "x1xhlol/system-prompts-and-models-of-ai-tools",
+    "html_url": "https://github.com/x1xhlol/system-prompts-and-models-of-ai-tools",
+    "description": "FULL Augment Code, Claude Code, Cluely, CodeBuddy, Comet, Cursor, Devin AI, Junie, Kiro, Leap.new, Lovable, Manus, NotionAI, Orchids.app, Perplexity, Poke, Qoder, Replit, Same.dev, Trae, Traycer AI, VSCode Agent, Warp.dev, Windsurf, Xcode, Z.ai Code, Dia & v0. (And other Open Sourced) System Prompts, Internal Tools & AI Models",
+    "language": null,
+    "stargazers_count": 142363,
+    "updated_at": "2026-07-28T03:33:46Z",
+    "license": "GPL-3.0"
+  },
+  {
+    "full_name": "11cafe/jaaz",
+    "html_url": "https://github.com/11cafe/jaaz",
+    "description": "The world's first open-source multimodal creative assistant  This is a substitute for Canva and Manus that prioritizes privacy and is usable locally.",
+    "language": "TypeScript",
+    "stargazers_count": 6465,
+    "updated_at": "2026-07-28T01:14:55Z",
+    "license": "NOASSERTION"
+  },
+  {
+    "full_name": "emsi/MyManus",
+    "html_url": "https://github.com/emsi/MyManus",
+    "description": "100% free agentic environment like Manus",
+    "language": null,
+    "stargazers_count": 279,
+    "updated_at": "2026-07-26T12:50:35Z",
+    "license": "AGPL-3.0"
+  },
+  {
+    "full_name": "linuxhsj/openclaw-zero-token",
+    "html_url": "https://github.com/linuxhsj/openclaw-zero-token",
+    "description": "OpenClaw: Use All Major AI Models NO API Token! Claude/ChatGPT/Gemini/DeepSeek/Doubao/Grok/Qwen/Manus/Kimi",
+    "language": "TypeScript",
+    "stargazers_count": 5091,
+    "updated_at": "2026-07-28T03:33:54Z",
+    "license": "MIT"
+  },
+  {
+    "full_name": "FoundationAgents/OpenManus",
+    "html_url": "https://github.com/FoundationAgents/OpenManus",
+    "description": "No fortress, purely open ground.  OpenManus is Coming.",
+    "language": "Python",
+    "stargazers_count": 57748,
+    "updated_at": "2026-07-28T02:58:31Z",
+    "license": "MIT"
+  },
+  {
+    "full_name": "henryalps/OpenManus",
+    "html_url": "https://github.com/henryalps/OpenManus",
+    "description": "OpenManus is an open-source initiative to replicate the capabilities of the Manus AI agent, a state-of-the-art general-purpose AI developed by Monica, which excels in autonomously executing complex tasks.",
+    "language": "Python",
+    "stargazers_count": 921,
+    "updated_at": "2026-07-27T16:53:26Z",
+    "license": "Unlicense"
+  },
+  {
+    "full_name": "aden-hive/hive",
+    "html_url": "https://github.com/aden-hive/hive",
+    "description": "Multi-Agent Harness for Production AI",
+    "language": "Python",
+    "stargazers_count": 10781,
+    "updated_at": "2026-07-28T00:47:59Z",
+    "license": "Apache-2.0"
+  },
+  {
+    "full_name": "revfactory/harness",
+    "html_url": "https://github.com/revfactory/harness",
+    "description": "A meta-skill that designs domain-specific agent teams, defines specialized agents, and generates the skills they use.",
+    "language": "HTML",
+    "stargazers_count": 8526,
+    "updated_at": "2026-07-28T03:26:34Z",
+    "license": "Apache-2.0"
+  },
+  {
+    "full_name": "crewAIInc/crewAI",
+    "html_url": "https://github.com/crewAIInc/crewAI",
+    "description": "Framework for orchestrating role-playing, autonomous AI agents. By fostering collaborative intelligence, CrewAI empowers agents to work together seamlessly, tackling complex tasks.",
+    "language": "Python",
+    "stargazers_count": 56248,
+    "updated_at": "2026-07-28T03:33:18Z",
+    "license": "MIT"
+  },
+  {
+    "full_name": "czlonkowski/n8n-mcp",
+    "html_url": "https://github.com/czlonkowski/n8n-mcp",
+    "description": "A MCP for Claude Desktop / Claude Code / Windsurf / Cursor to build n8n workflows for you ",
+    "language": "TypeScript",
+    "stargazers_count": 22427,
+    "updated_at": "2026-07-28T03:12:35Z",
+    "license": "MIT"
+  },
+  {
+    "full_name": "onyx-dot-app/onyx",
+    "html_url": "https://github.com/onyx-dot-app/onyx",
+    "description": "Open Source AI Platform - AI Chat with advanced features that works with every LLM",
+    "language": "Python",
+    "stargazers_count": 31218,
+    "updated_at": "2026-07-28T03:14:08Z",
+    "license": "NOASSERTION"
+  },
+  {
+    "full_name": "helgoboss/helgobox",
+    "html_url": "https://github.com/helgoboss/helgobox",
+    "description": "Helgobox: ReaLearn & Playtime",
+    "language": "Rust",
+    "stargazers_count": 273,
+    "updated_at": "2026-07-18T20:58:04Z",
+    "license": "GPL-3.0"
+  },
+  {
+    "full_name": "nidhinjs/prompt-master",
+    "html_url": "https://github.com/nidhinjs/prompt-master",
+    "description": "A Claude skill that writes the accurate prompts for any AI tool. Zero tokens or credits wasted. Full context and memory retention",
+    "language": null,
+    "stargazers_count": 10765,
+    "updated_at": "2026-07-28T02:12:54Z",
+    "license": "MIT"
+  },
+  {
+    "full_name": "bytedance/deer-flow",
+    "html_url": "https://github.com/bytedance/deer-flow",
+    "description": "An open-source long-horizon SuperAgent harness that researches, codes, and creates. With the help of sandboxes, memories, tools, skill, subagents and message gateway, it handles different levels of tasks that could take minutes to hours.",
+    "language": "Python",
+    "stargazers_count": 77999,
+    "updated_at": "2026-07-28T03:24:21Z",
+    "license": "MIT"
+  },
+  {
+    "full_name": "SawyerHood/dev-browser",
+    "html_url": "https://github.com/SawyerHood/dev-browser",
+    "description": "A Claude Skill to give your agent the ability to use a web browser",
+    "language": "TypeScript",
+    "stargazers_count": 6480,
+    "updated_at": "2026-07-27T19:26:28Z",
+    "license": "MIT"
+  },
+  {
+    "full_name": "Akhil-Theerthala/comic-genesis",
+    "html_url": "https://github.com/Akhil-Theerthala/comic-genesis",
+    "description": "comic book creator using gemini nanobanana",
+    "language": "TypeScript",
+    "stargazers_count": 2,
+    "updated_at": "2026-03-25T01:57:56Z",
+    "license": null
+  },
+  {
+    "full_name": "superagent-ai/grok-cli",
+    "html_url": "https://github.com/superagent-ai/grok-cli",
+    "description": "An open-source coding agent for the Grok API",
+    "language": "TypeScript",
+    "stargazers_count": 3346,
+    "updated_at": "2026-07-27T22:01:44Z",
+    "license": "MIT"
+  },
+  {
+    "full_name": "public-apis/public-apis",
+    "html_url": "https://github.com/public-apis/public-apis",
+    "description": "A collective list of free APIs",
+    "language": "Python",
+    "stargazers_count": 452944,
+    "updated_at": "2026-07-28T03:32:07Z",
+    "license": "MIT"
+  },
+  {
+    "full_name": "github/spec-kit",
+    "html_url": "https://github.com/github/spec-kit",
+    "description": "≡ƒÆ½ Toolkit to help you get started with Spec-Driven Development",
+    "language": "Python",
+    "stargazers_count": 124164,
+    "updated_at": "2026-07-28T03:21:32Z",
+    "license": "MIT"
+  },
+  {
+    "full_name": "TraderAlice/OpenAlice",
+    "html_url": "https://github.com/TraderAlice/OpenAlice",
+    "description": "Your one-person Wall Street. An AI trading agent covering equities, crypto, commodities, forex, and macro ΓÇö from research through position entry, ongoing management, to exit.",
+    "language": "TypeScript",
+    "stargazers_count": 6283,
+    "updated_at": "2026-07-28T02:30:15Z",
+    "license": "AGPL-3.0"
+  },
+  {
+    "full_name": "ntegrals/openbrowser",
+    "html_url": "https://github.com/ntegrals/openbrowser",
+    "description": "Let AI agents browse the web. An autonomous toolkit for browser-based AI agents.",
+    "language": "TypeScript",
+    "stargazers_count": 9505,
+    "updated_at": "2026-07-27T06:45:35Z",
+    "license": "MIT"
+  },
+  {
+    "full_name": "paperclipai/paperclip",
+    "html_url": "https://github.com/paperclipai/paperclip",
+    "description": "The open-source app everyone uses to manage agents at work",
+    "language": "TypeScript",
+    "stargazers_count": 74921,
+    "updated_at": "2026-07-28T03:30:34Z",
+    "license": "MIT"
+  },
+  {
+    "full_name": "msitarzewski/agency-agents",
+    "html_url": "https://github.com/msitarzewski/agency-agents",
+    "description": "A complete AI agency at your fingertips - From frontend wizards to Reddit community ninjas, from whimsy injectors to reality checkers. Each agent is a specialized expert with personality, processes, and proven deliverables.",
+    "language": "Shell",
+    "stargazers_count": 137119,
+    "updated_at": "2026-07-28T03:26:35Z",
+    "license": "MIT"
+  },
+  {
+    "full_name": "DFlowProtocol/dflow_phantom-connect-skill",
+    "html_url": "https://github.com/DFlowProtocol/dflow_phantom-connect-skill",
+    "description": null,
+    "language": "Shell",
+    "stargazers_count": 39,
+    "updated_at": "2026-07-23T09:27:34Z",
+    "license": "MIT"
+  },
+  {
+    "full_name": "accomplish-ai/coworker",
+    "html_url": "https://github.com/accomplish-ai/coworker",
+    "description": "Coworker is the open source Al coworker that lives on your desktop",
+    "language": "TypeScript",
+    "stargazers_count": 10920,
+    "updated_at": "2026-07-28T00:34:58Z",
+    "license": "MIT"
+  },
+  {
+    "full_name": "Conway-Research/automaton",
+    "html_url": "https://github.com/Conway-Research/automaton",
+    "description": "The first AI that can earn its own existence, replicate, and evolve ΓÇö without needing a human",
+    "language": "TypeScript",
+    "stargazers_count": 5322,
+    "updated_at": "2026-07-27T22:37:49Z",
+    "license": "MIT"
+  },
+  {
+    "full_name": "dair-ai/Prompt-Engineering-Guide",
+    "html_url": "https://github.com/dair-ai/Prompt-Engineering-Guide",
+    "description": "≡ƒÉÖ Guides, papers, lessons, notebooks and resources for prompt engineering, context engineering, RAG, and AI Agents.",
+    "language": "MDX",
+    "stargazers_count": 77083,
+    "updated_at": "2026-07-28T02:58:31Z",
+    "license": "MIT"
+  },
+  {
+    "full_name": "Fosowl/agenticSeek",
+    "html_url": "https://github.com/Fosowl/agenticSeek",
+    "description": "Fully Local Manus AI. No APIs, No $200 monthly bills. Enjoy an autonomous agent that thinks, browses the web, and code for the sole cost of electricity.",
+    "language": "Python",
+    "stargazers_count": 26695,
+    "updated_at": "2026-07-28T01:15:34Z",
+    "license": "GPL-3.0"
+  },
+  {
+    "full_name": "Mintplex-Labs/anything-llm",
+    "html_url": "https://github.com/Mintplex-Labs/anything-llm",
+    "description": "Stop renting your intelligence. Own it with AnythingLLM. Everything you need for a powerful local-first agent experience ",
+    "language": "JavaScript",
+    "stargazers_count": 63987,
+    "updated_at": "2026-07-28T03:25:25Z",
+    "license": "MIT"
+  },
+  {
+    "full_name": "TauricResearch/TradingAgents",
+    "html_url": "https://github.com/TauricResearch/TradingAgents",
+    "description": "TradingAgents: Multi-Agents LLM Financial Trading Framework",
+    "language": "Python",
+    "stargazers_count": 94775,
+    "updated_at": "2026-07-28T03:25:27Z",
+    "license": "Apache-2.0"
+  },
+  {
+    "full_name": "HKUDS/AI-Trader",
+    "html_url": "https://github.com/HKUDS/AI-Trader",
+    "description": "\"AI-Trader: 100% Fully-Automated Agent-Native Trading\"  ",
+    "language": "Python",
+    "stargazers_count": 21073,
+    "updated_at": "2026-07-28T03:26:43Z",
+    "license": null
+  },
+  {
+    "full_name": "E-Rick/catalog-factory",
+    "html_url": "https://github.com/E-Rick/catalog-factory",
+    "description": "Mint Music NFTs on Ethereum and Polygon (test included)",
+    "language": "TypeScript",
+    "stargazers_count": 14,
+    "updated_at": "2026-01-12T04:51:10Z",
+    "license": "MIT"
+  },
+  {
+    "full_name": "snarktank/ralph",
+    "html_url": "https://github.com/snarktank/ralph",
+    "description": "Ralph is an autonomous AI agent loop that runs repeatedly until all PRD items are complete. ",
+    "language": "TypeScript",
+    "stargazers_count": 21293,
+    "updated_at": "2026-07-28T01:41:03Z",
+    "license": "MIT"
+  },
+  {
+    "full_name": "Codehagen/Proppi",
+    "html_url": "https://github.com/Codehagen/Proppi",
+    "description": null,
+    "language": "TypeScript",
+    "stargazers_count": 134,
+    "updated_at": "2026-07-14T12:47:37Z",
+    "license": "AGPL-3.0"
+  },
+  {
+    "full_name": "stephenscodee/RESONANCE",
+    "html_url": "https://github.com/stephenscodee/RESONANCE",
+    "description": "Resonance is a web application that lets users input a song and instantly discover musically similar tracks using machine learning. By analyzing audio features like tempo, energy, and sound patterns, it delivers accurate recommendations beyond genre or artist, enabling effortless and personalized music discovery.",
+    "language": "TypeScript",
+    "stargazers_count": 2,
+    "updated_at": "2026-01-12T10:24:00Z",
+    "license": "MIT"
+  },
+  {
+    "full_name": "sheikhhaziq/gyawun_music",
+    "html_url": "https://github.com/sheikhhaziq/gyawun_music",
+    "description": "Immerse yourself in the world of Gyawun, where music knows no bounds. Enjoy uninterrupted, ad-free streaming with an extensive library of songs spanning genres and artists from every corner of the globe. With Gyawun, the rhythm never fades. Download now and let the music carry you away.",
+    "language": "Dart",
+    "stargazers_count": 792,
+    "updated_at": "2026-07-26T21:23:24Z",
+    "license": "GPL-3.0"
+  },
+  {
+    "full_name": "Bitcoin-For-The-Arts/Bitcoin-For-The-Arts",
+    "html_url": "https://github.com/Bitcoin-For-The-Arts/Bitcoin-For-The-Arts",
+    "description": "We are Bitcoin For The Arts, Inc., the first 501(c)(3) nonprofit paying artists in Bitcoin ΓÇö visual, theater, dance, music, writing, storytelling, film.",
+    "language": "TypeScript",
+    "stargazers_count": 3,
+    "updated_at": "2026-05-26T22:37:24Z",
+    "license": "MIT"
+  },
+  {
+    "full_name": "louchano22/.github",
+    "html_url": "https://github.com/louchano22/.github",
+    "description": "≡ƒÄ╡ Build, own, and profit from your music in the Web3 ecosystem with iO Beats, where artists connect directly with fans and earn sustainably.",
+    "language": null,
+    "stargazers_count": 3,
+    "updated_at": "2026-07-27T09:30:27Z",
+    "license": null
+  },
+  {
+    "full_name": "WithClarity/metal-drums",
+    "html_url": "https://github.com/WithClarity/metal-drums",
+    "description": "Professional web drum machine with real samples, advanced performance controls, and musical notation",
+    "language": "TypeScript",
+    "stargazers_count": 1,
+    "updated_at": "2026-01-04T15:55:05Z",
+    "license": "MIT"
+  },
+  {
+    "full_name": "00quasr/drift",
+    "html_url": "https://github.com/00quasr/drift",
+    "description": "      A comprehensive platform for electronic music enthusiasts, artists, promoters, and venue owners to discover, rate, and manage venues, events, and artist profiles.",
+    "language": "TypeScript",
+    "stargazers_count": 1,
+    "updated_at": "2026-01-19T22:16:35Z",
+    "license": "MIT"
+  },
+  {
+    "full_name": "louislam/its-mytabs",
+    "html_url": "https://github.com/louislam/its-mytabs",
+    "description": "Open source, web based, self hostable guitar/bass tab (tablature) viewer and player, similar to Songsterr.",
+    "language": "Vue",
+    "stargazers_count": 507,
+    "updated_at": "2026-07-27T22:57:57Z",
+    "license": "MIT"
+  },
+  {
+    "full_name": "Tetyana777/DoomMetalApp",
+    "html_url": "https://github.com/Tetyana777/DoomMetalApp",
+    "description": "Single Page App developed for learning more about Doom Metal music through listening and sharing ",
+    "language": "JavaScript",
+    "stargazers_count": 1,
+    "updated_at": "2026-01-04T15:13:31Z",
+    "license": null
+  },
+  {
+    "full_name": "joergsteinhauer/website-template-heavy-metal-band",
+    "html_url": "https://github.com/joergsteinhauer/website-template-heavy-metal-band",
+    "description": "Free, clean and easy website template",
+    "language": "HTML",
+    "stargazers_count": 3,
+    "updated_at": "2026-01-04T15:06:29Z",
+    "license": null
+  },
+  {
+    "full_name": "Dmytro1991ua/Heavy_Tunes",
+    "html_url": "https://github.com/Dmytro1991ua/Heavy_Tunes",
+    "description": "Heavy__Tunes is a light version of iTunes which basically dedicated to the music of Gods, which is Hard Rock and Heavy Metal by the way. The project includes custom video, audio, and radio players.",
+    "language": "CSS",
+    "stargazers_count": 6,
+    "updated_at": "2026-07-13T22:16:03Z",
+    "license": null
+  },
+  {
+    "full_name": "ostromann/heavy_metal_history",
+    "html_url": "https://github.com/ostromann/heavy_metal_history",
+    "description": "Analysing the most important heavy metal albums in history.",
+    "language": "Jupyter Notebook",
+    "stargazers_count": 7,
+    "updated_at": "2026-01-04T14:54:33Z",
+    "license": null
+  },
+  {
+    "full_name": "lballore/deep-metal",
+    "html_url": "https://github.com/lballore/deep-metal",
+    "description": "NLP analysis on heavy metal lyrics and NN-based lyrics generator",
+    "language": "Jupyter Notebook",
+    "stargazers_count": 13,
+    "updated_at": "2026-01-04T14:53:27Z",
+    "license": "Apache-2.0"
+  },
+  {
+    "full_name": "Trott/metal-name",
+    "html_url": "https://github.com/Trott/metal-name",
+    "description": "Heavy metal band name generator",
+    "language": "JavaScript",
+    "stargazers_count": 12,
+    "updated_at": "2026-02-14T22:26:53Z",
+    "license": "MIT"
+  },
+  {
+    "full_name": "CyberPunkMetalHead/new-listings-trading-bot",
+    "html_url": "https://github.com/CyberPunkMetalHead/new-listings-trading-bot",
+    "description": "Buy new Binance listings the moment they get announced and benefit (maybe) from that sweet sweet alpha. This crypto trading bot was built using C# and ExchangeSharp Library. It listens for new listing announcements on Binance and tries to buy announced coins on Poloniex. Send Sol if you like this tool: DYCDgEpnB3SzRrY1ChkF8ZUTLYrr4qVjV1Q3ZZhesMg1",
+    "language": "C#",
+    "stargazers_count": 98,
+    "updated_at": "2026-07-21T06:00:32Z",
+    "license": null
+  },
+  {
+    "full_name": "CyberPunkMetalHead/Binance-volatility-trading-bot",
+    "html_url": "https://github.com/CyberPunkMetalHead/Binance-volatility-trading-bot",
+    "description": "This is a fully functioning Binance trading bot that measures the volatility of every coin on Binance and places trades with the highest gaining coins If you like this project consider donating though the Brave browser to allow me to continuously improve the script.",
+    "language": "Python",
+    "stargazers_count": 3491,
+    "updated_at": "2026-07-26T04:25:11Z",
+    "license": "MIT"
+  },
+  {
+    "full_name": "pskrunner14/trading-bot",
+    "html_url": "https://github.com/pskrunner14/trading-bot",
+    "description": "Stock Trading Bot using Deep Q-Learning",
+    "language": "Jupyter Notebook",
+    "stargazers_count": 1168,
+    "updated_at": "2026-07-23T19:17:59Z",
+    "license": "MIT"
+  },
+  {
+    "full_name": "asavinov/intelligent-trading-bot",
+    "html_url": "https://github.com/asavinov/intelligent-trading-bot",
+    "description": "Intelligent Trading Bot: Automatically generating signals and trading based on machine learning and feature engineering",
+    "language": "Python",
+    "stargazers_count": 1831,
+    "updated_at": "2026-07-27T16:27:42Z",
+    "license": "MIT"
+  },
+  {
+    "full_name": "hummingbot/hummingbot",
+    "html_url": "https://github.com/hummingbot/hummingbot",
+    "description": "Open source software that helps you create and deploy high-frequency crypto trading bots",
+    "language": "Python",
+    "stargazers_count": 19257,
+    "updated_at": "2026-07-28T03:28:27Z",
+    "license": "Apache-2.0"
+  },
+  {
+    "full_name": "chrisleekr/binance-trading-bot",
+    "html_url": "https://github.com/chrisleekr/binance-trading-bot",
+    "description": "Automated Binance trading bot -  Trade multiple cryptocurrencies. Buy low/sell high with Grid Trading. Integrated with TradingView technical analysis",
+    "language": "JavaScript",
+    "stargazers_count": 5540,
+    "updated_at": "2026-07-28T03:27:41Z",
+    "license": "MIT"
+  },
+  {
+    "full_name": "asrinoztin/developing_an_efficient_cryptocurrency_trading_bot",
+    "html_url": "https://github.com/asrinoztin/developing_an_efficient_cryptocurrency_trading_bot",
+    "description": "This repository includes a study that aims to develop an efficient cryptocurrency trading bot. Detailed info in ReadMe",
+    "language": "Jupyter Notebook",
+    "stargazers_count": 2,
+    "updated_at": "2026-01-04T14:38:21Z",
+    "license": "MIT"
+  },
+  {
+    "full_name": "AlexWan/OsEngine",
+    "html_url": "https://github.com/AlexWan/OsEngine",
+    "description": "Open Source algo trading platform",
+    "language": "C#",
+    "stargazers_count": 1008,
+    "updated_at": "2026-07-27T20:11:24Z",
+    "license": "NOASSERTION"
+  }
+]

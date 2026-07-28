@@ -41,3 +41,11 @@ Week 1 Foundation:
 3. Offer validation workflow
 4. Revenue reporting workflow
 5. Paper-trading sandbox only (no live trading automation)
+
+## Integration Docs
+- Repo catalog: docs/REPO-INTEGRATION-CATALOG.md
+- Repo ops runbook: docs/REPO-OPS-RUNBOOK.md
+- Agent ecosystem: docs/AGENT-ECOSYSTEM.md
+- OpenManus adapter: agents/openmanus-adapter.md
+- mini-swe-agent adapter: agents/mini-swe-agent-adapter.md
+- Vision notes: docs/SPEECH-TO-VISION.md
