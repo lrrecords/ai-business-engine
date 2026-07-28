@@ -28,6 +28,14 @@ npm run build
 npm run preview
 ```
 
+## Tests
+```powershell
+cd frontend/dashboard-app
+npm run test
+```
+
+Current coverage includes app shell routing/navigation render checks.
+
 ## Environment Variables
 Create a `.env` file in `frontend/dashboard-app` if you want to override defaults:
 
@@ -45,7 +53,7 @@ Defaults are used automatically when variables are not provided.
 ## Next Integration Steps
 1. Replace static local JSON snapshots with n8n-generated API endpoints.
 2. Add auth and role-based actions for command widgets.
-3. Add page routes for Approvals, Portfolio, Trading, and Audit views.
+3. Expand Approvals, Portfolio, Trading, and Audit routes with dedicated widgets.
 4. Add component-level tests for live data loading and fallback states.
 
 ## Deploy via Docker (Railway-ready)

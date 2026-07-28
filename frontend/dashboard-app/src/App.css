@@ -19,9 +19,32 @@
 
 .topbar,
 .dashboard,
+.route-nav,
 .toast {
   position: relative;
   z-index: 2;
+}
+
+.route-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  padding: 0.9rem 1.2rem 0.2rem;
+}
+
+.route-nav a {
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 0.3rem 0.65rem;
+  color: var(--muted);
+  text-decoration: none;
+  font: 0.78rem/1.2 var(--mono);
+}
+
+.route-nav a.active {
+  color: var(--text);
+  border-color: #1db8bf;
+  background: rgba(29, 184, 191, 0.16);
 }
 
 .topbar {
@@ -290,6 +313,10 @@ textarea {
   font-style: normal;
   color: var(--muted);
   font-size: 0.78rem;
+}
+
+.route-page {
+  padding-top: 0.6rem;
 }
 
 .toast {
