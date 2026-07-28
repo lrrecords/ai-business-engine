@@ -11,18 +11,42 @@ Track which repositories are integrated, what role they serve, and how they conn
 ---
 
 ## ⭐ Top 10 Shortlist
-> **TODO:** Review the full lists below and highlight your top 10 priority repos for Copilot integration here.
+> Finalized with your 7 picks + 3 additional recommendations from your starred set.
 
-1. [maestro-ai](https://github.com/lrrecords/maestro-ai) | my own platform built for label operations
-2. [aquacode](https://github.com/lrrecords/aquacode) | possible alternative to Taskade?
-3. | [revfactory/harness](https://github.com/revfactory/harness) | Meta-skill that designs domain-specific agent teams and specialized agents | HTML | 8,526 |
-4. [accomplish-ai/coworker](https://github.com/accomplish-ai/coworker) | Open source AI coworker that lives on your desktop | TypeScript | 10,920 |
-5. [jo-inc/camofox-browser](https://github.com/jo-inc/camofox-browser) | Stealth headless browser for AI agents — bypass Cloudflare, bot detection, anti-scraping | JavaScript | 8,128 | could be good for browser based tasks and agents
-6. [firecrawl/web-agent](https://github.com/firecrawl/web-agent) | Open-source web data agent optimized for structured web research | TypeScript | 1,141 |
-7. [Drakkar-Software/OctoBot](https://github.com/Drakkar-Software/OctoBot) | Free open source crypto trading bot to automate AI, Grid, DCA and TradingView strategies | Python | 6,268 
-8. <!-- Repo name + reason -->
-9. <!-- Repo name + reason -->
-10. <!-- Repo name + reason -->
+1. [maestro-ai](https://github.com/lrrecords/maestro-ai) | Your core label-ops platform and highest ROI integration target.
+2. [aquacode](https://github.com/lrrecords/aquacode) | Potential internal ops UI/task orchestration surface.
+3. [revfactory/harness](https://github.com/revfactory/harness) | Team/agent design meta-skill for structured multi-agent workflows.
+4. [accomplish-ai/coworker](https://github.com/accomplish-ai/coworker) | Desktop copilot layer for daily execution support.
+5. [jo-inc/camofox-browser](https://github.com/jo-inc/camofox-browser) | Agent browser automation for hard-to-scrape web tasks.
+6. [firecrawl/web-agent](https://github.com/firecrawl/web-agent) | Structured web research and extraction pipeline.
+7. [Drakkar-Software/OctoBot](https://github.com/Drakkar-Software/OctoBot) | Trading automation candidate (paper/sim mode only).
+8. [FoundationAgents/OpenManus](https://github.com/FoundationAgents/OpenManus) | General-purpose autonomous operator for research and operations.
+9. [google/agents-cli](https://github.com/google/agents-cli) | Robust CLI patterns for agent lifecycle and deployment workflows.
+10. [czlonkowski/n8n-mcp](https://github.com/czlonkowski/n8n-mcp) | Direct bridge between agent workflows and n8n orchestration.
+
+### Why these final 3
+- OpenManus: best fit for your "Manus-style" operating vibe and local-first experimentation.
+- agents-cli: adds disciplined agent packaging/evaluation patterns.
+- n8n-mcp: fastest route to orchestrating external agents from your existing n8n backbone.
+
+---
+
+## Suggested Repos Not Currently In Your List
+
+These are high-value additions that are not in the current catalog list and are strong candidates for AI-Business-Engine architecture:
+
+1. [All-Hands-AI/OpenHands](https://github.com/All-Hands-AI/OpenHands) | Production-ready software-engineering agent for repo debugging and implementation loops.
+2. [langchain-ai/langgraph](https://github.com/langchain-ai/langgraph) | Durable multi-step agent state machines with strong workflow control.
+3. [n8n-io/n8n](https://github.com/n8n-io/n8n) | Direct reference implementation and ecosystem alignment for your control plane.
+4. [microsoft/autogen](https://github.com/microsoft/autogen) | Multi-agent collaboration framework with enterprise-grade patterns.
+5. [browser-use/browser-use](https://github.com/browser-use/browser-use) | Browser automation framework designed for agentic web interactions.
+
+---
+
+## Full-List Analysis Outputs
+
+- Automated full-list triage report (all 100 starred repos): [REPO-TRIAGE-REPORT.md](REPO-TRIAGE-REPORT.md)
+- Ongoing intake process for integrating any repo at any time: [REPO-INTAKE-PROTOCOL.md](REPO-INTAKE-PROTOCOL.md)
 
 ---
 

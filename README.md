@@ -44,6 +44,8 @@ Week 1 Foundation:
 
 ## Integration Docs
 - Repo catalog: docs/REPO-INTEGRATION-CATALOG.md
+- Repo triage report: docs/REPO-TRIAGE-REPORT.md
+- Repo intake protocol: docs/REPO-INTAKE-PROTOCOL.md
 - Repo ops runbook: docs/REPO-OPS-RUNBOOK.md
 - Agent ecosystem: docs/AGENT-ECOSYSTEM.md
 - OpenManus adapter: agents/openmanus-adapter.md
