@@ -93,3 +93,7 @@ Tasks:
 - Due-date reminders for blocked tasks
 - Auto-assign incident tasks to Incident lane
 - Template task for every new workflow: Build, Test, Security, Handover
+
+## Frontend Board Template
+- Import file: `docs/taskade-frontend-build-template.csv`
+- Scope: Command Center V1.1, Idea Intake, Multi-Business Status, Trading Hub preview, Maestro Control

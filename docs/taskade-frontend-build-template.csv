@@ -1,0 +1,17 @@
+Task,Description,Status,Priority,Owner,DueDate,Tags,Dependencies
+Epic: Command Center v1.1,Build command center with idea intake business status trading preview and maestro control,To Do,High,,2026-08-04,"frontend,epic,command-center",
+Create app shell and navigation,Set up responsive shell with sidebar top bar and mobile bottom actions,To Do,High,,2026-07-29,"frontend,layout,ui",Epic: Command Center v1.1
+Design tokens and theme system,Implement typography color scale spacing and severity styles,To Do,High,,2026-07-29,"frontend,design-system",Create app shell and navigation
+Build Idea Intake widget,Form with idea fields and submit actions to intake pipeline,To Do,High,,2026-07-30,"frontend,ideas,command-center",Design tokens and theme system
+Build Multi-Business Status section,Card and table views with business-level action controls,To Do,High,,2026-07-31,"frontend,businesses,command-center",Design tokens and theme system
+Build Maestro widget,Show status queue and commands with approval-gated actions,To Do,High,,2026-07-31,"frontend,maestro,command-center",Design tokens and theme system
+Build Trading Hub preview widget,Paper-mode-first panel and deep-link entry to trading section,To Do,High,,2026-08-01,"frontend,trading,command-center",Design tokens and theme system
+Build Approvals Queue view,List filters detail panel approve reject and context actions,To Do,High,,2026-08-01,"frontend,approvals,ops",Create app shell and navigation
+Wire approval endpoints,Connect to approval create status and decision endpoints,To Do,High,,2026-08-01,"frontend,api,approvals",Build Approvals Queue view
+Build Escalations and Incidents view,Timeline with severity and channel dispatch state,To Do,High,,2026-08-02,"frontend,escalations,ops",Create app shell and navigation
+Wire escalation endpoints,Connect escalation post and list endpoints and timeout notifications,To Do,High,,2026-08-02,"frontend,api,escalations",Build Escalations and Incidents view
+Build Workflow Health view,Flow cards success rate last failure and actions,To Do,Medium,,2026-08-02,"frontend,workflows,observability",Create app shell and navigation
+Build Repo Intelligence snapshot,Integrate triage counts and latest report links,To Do,Medium,,2026-08-03,"frontend,repo-intel,command-center",Create app shell and navigation
+Build Audit Trail view,Unified immutable event timeline and export controls,To Do,Medium,,2026-08-03,"frontend,audit,compliance",Create app shell and navigation
+Mobile interaction polish,Optimize quick actions and 3-tap approval goal,To Do,High,,2026-08-03,"frontend,mobile,ux",Build Approvals Queue view
+QA and launch checklist,Functional tests edge cases and release sign-off,To Do,High,,2026-08-04,"frontend,qa,release","Wire approval endpoints; Wire escalation endpoints; Mobile interaction polish"

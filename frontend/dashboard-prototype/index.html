@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AI Business Engine - Command Center Prototype</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Source+Sans+3:wght@400;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="bg-grid"></div>
+  <header class="topbar">
+    <div>
+      <p class="kicker">ai-business-engine</p>
+      <h1>Command Center</h1>
+    </div>
+    <div class="topbar-actions">
+      <button class="ghost">Refresh</button>
+      <button class="primary">Open Approvals</button>
+    </div>
+  </header>
+
+  <main class="dashboard">
+    <section class="panel section-title">
+      <h2>Critical Ops</h2>
+      <p>Live command and risk posture</p>
+    </section>
+
+    <section class="kpi-grid">
+      <article class="panel kpi urgent">
+        <h3>Pending Approvals</h3>
+        <p class="metric">12</p>
+        <p class="delta bad">+4 in last hour</p>
+      </article>
+      <article class="panel kpi">
+        <h3>Timed Out (24h)</h3>
+        <p class="metric">2</p>
+        <p class="delta warn">Escalation active</p>
+      </article>
+      <article class="panel kpi">
+        <h3>Workflow Success</h3>
+        <p class="metric">93.4%</p>
+        <p class="delta good">+1.2% vs yesterday</p>
+      </article>
+      <article class="panel kpi">
+        <h3>Open Incidents</h3>
+        <p class="metric">1</p>
+        <p class="delta warn">Flow 08 timeout branch</p>
+      </article>
+    </section>
+
+    <section class="panel section-title">
+      <h2>Build and Operate</h2>
+      <p>Ideas, portfolio, and Maestro command surface</p>
+    </section>
+
+    <section class="triple-grid">
+      <article class="panel idea-intake">
+        <h3>Idea Intake</h3>
+        <form id="ideaForm">
+          <label>
+            Title
+            <input name="title" placeholder="AI pre-order launch automations" required />
+          </label>
+          <label>
+            Business
+            <select name="businessId">
+              <option>LR Records</option>
+              <option>Studio Ops</option>
+              <option>Digital Products</option>
+            </select>
+          </label>
+          <label>
+            Outcome
+            <textarea name="outcome" rows="2" placeholder="Generate, test, and deploy funnel in 24h"></textarea>
+          </label>
+          <div class="form-row">
+            <label>
+              Priority
+              <select name="priority">
+                <option>High</option>
+                <option>Medium</option>
+                <option>Low</option>
+              </select>
+            </label>
+            <label>
+              Risk
+              <select name="risk">
+                <option>Medium</option>
+                <option>High</option>
+                <option>Low</option>
+              </select>
+            </label>
+          </div>
+          <button type="submit" class="primary wide">Send to Agent Build Queue</button>
+        </form>
+      </article>
+
+      <article class="panel business-status">
+        <h3>All Businesses Status</h3>
+        <ul>
+          <li><strong>LR Records</strong><span class="pill ok">Healthy</span><em>Revenue +8.3%</em></li>
+          <li><strong>Studio Ops</strong><span class="pill warn">Watch</span><em>2 pending approvals</em></li>
+          <li><strong>Digital Products</strong><span class="pill bad">Incident</span><em>Escalation #e173</em></li>
+        </ul>
+        <div class="inline-actions">
+          <button class="ghost">Open Portfolio</button>
+          <button class="ghost">Run Digest</button>
+        </div>
+      </article>
+
+      <article class="panel maestro">
+        <h3>Maestro Control</h3>
+        <p class="service-state">Service: <span class="pill ok">Online</span></p>
+        <dl>
+          <div><dt>Queue Depth</dt><dd>7</dd></div>
+          <div><dt>Failed Jobs</dt><dd>1</dd></div>
+          <div><dt>Active Campaigns</dt><dd>4</dd></div>
+          <div><dt>Last Sync</dt><dd>2m ago</dd></div>
+        </dl>
+        <div class="inline-actions">
+          <button class="ghost">Run Sync</button>
+          <button class="primary">Start Label Ops Routine</button>
+        </div>
+      </article>
+    </section>
+
+    <section class="panel section-title">
+      <h2>Expansion and Intelligence</h2>
+      <p>Trading, repo intelligence, and execution impact</p>
+    </section>
+
+    <section class="triple-grid lower">
+      <article class="panel trading">
+        <h3>Trading Hub</h3>
+        <p>Mode: <span class="pill neutral">Paper</span></p>
+        <p>Strategies: 6 | Alerts: 3 | PnL (sim): +2.1%</p>
+        <p class="mini-note">Target: Intellectia + Octobot + TradingView style section</p>
+        <button class="primary wide">Open Trading Section</button>
+      </article>
+
+      <article class="panel">
+        <h3>Repo Intelligence</h3>
+        <p>Integrate: 27 | Watch: 62 | Discard: 11</p>
+        <p class="mini-note">Latest triage available and approval-gated</p>
+        <button class="ghost wide">Open Repo Triage Report</button>
+      </article>
+
+      <article class="panel">
+        <h3>Execution Impact</h3>
+        <p class="metric small">4h 35m saved today</p>
+        <p>Tasks completed: 38</p>
+        <p>Approval SLA avg: 6m 12s</p>
+        <button class="ghost wide">Open Audit Trail</button>
+      </article>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" aria-live="polite"></div>
+  <script src="./app.js"></script>
+</body>
+</html>
