@@ -79,23 +79,29 @@ File: `workflows/08-approval-gated-pr-deploy.json`
 - Accepts change proposals via webhook `approval-gated-pr-deploy`.
 - Validates payload and checks `requiresApproval`.
 - Sends Telegram + WhatsApp approval request for risky actions.
-- Polls approval status.
+- Polls approval status with exponential backoff and max-attempt timeout.
 - If approved, prepares branch and optionally runs deploy command.
-- Responds with approved/rejected status.
+- Responds with approved/rejected/timed_out status.
 
 ### Main Nodes
 - `Change Proposal Input` (Webhook)
 - `Validate Proposal`
 - `Requires Approval?`
 - `Request Human Approval`
+- `Initialize Poll State`
 - `Wait Before Poll`
 - `Poll Approval Status`
+- `Evaluate Poll Result`
 - `Approved?`
+- `Rejected?`
+- `Timed Out?`
+- `Continue Polling?`
 - `Prepare Branch`
 - `Deploy Requested?`
 - `Execute Deploy`
 - `Respond Approved`
-- `Respond Not Approved`
+- `Respond Rejected`
+- `Respond Timed Out`
 
 ## Payload Contract: Flow 3 Input
 Example webhook payload:
@@ -107,6 +113,11 @@ Example webhook payload:
   "changeSummary": "Update triage policy and docs",
   "risk": "medium",
   "requiresApproval": true,
+  "maxPollAttempts": 6,
+  "pollBaseDelaySeconds": 15,
+  "maxBackoffSeconds": 120,
+  "simulateDecision": "approved",
+  "simulateDelaySeconds": 45,
   "deployTarget": "none",
   "deployCommand": "echo deploy placeholder"
 }

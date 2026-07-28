@@ -10,9 +10,14 @@ Provide local HTTP endpoints for approval creation and status polling so the n8n
 ## Endpoints
 - `GET /health`
 - `POST /api/approvals`
+- `POST /api/approvals/simulate`
 - `GET /api/approvals/status?requestId=<id>`
 - `POST /api/approvals/<id>/decision`
 - `GET /api/approvals`
+
+Simulation fields accepted on create/simulate endpoints:
+- `simulateDecision`: `approved` or `rejected`
+- `simulateDelaySeconds`: number of seconds before auto-decision
 
 ## Run Locally
 From repo root:
@@ -56,6 +61,15 @@ pwsh -File .\scripts\test-approval-gateway.ps1
 
 Expected output:
 - `Approval gateway smoke test passed. requestId=<uuid>`
+
+Timeout simulation test:
+
+```powershell
+pwsh -File .\scripts\test-approval-timeout.ps1
+```
+
+Expected output:
+- `Approval timeout simulation passed. requestId=<uuid> attempts=<n>`
 
 ## Notes
 - This mock keeps approval records in memory only.

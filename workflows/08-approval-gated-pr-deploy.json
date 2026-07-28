@@ -21,7 +21,7 @@
     {
       "parameters": {
         "mode": "runOnceForAllItems",
-        "jsCode": "const payload = items[0].json;\nif (!payload.repo || !payload.branch || !payload.changeSummary) {\n  throw new Error('Payload requires repo, branch, and changeSummary.');\n}\nconst risk = payload.risk || 'medium';\nconst requiresApproval = payload.requiresApproval !== false;\nreturn [{ json: { ...payload, risk, requiresApproval, requestedAt: new Date().toISOString() } }];"
+        "jsCode": "const payload = items[0].json;\nif (!payload.repo || !payload.branch || !payload.changeSummary) {\n  throw new Error('Payload requires repo, branch, and changeSummary.');\n}\nconst risk = payload.risk || 'medium';\nconst requiresApproval = payload.requiresApproval !== false;\nconst maxPollAttempts = Number(payload.maxPollAttempts || 6);\nconst pollBaseDelaySeconds = Number(payload.pollBaseDelaySeconds || 15);\nconst maxBackoffSeconds = Number(payload.maxBackoffSeconds || 120);\nreturn [{ json: {\n  ...payload,\n  risk,\n  requiresApproval,\n  maxPollAttempts,\n  pollBaseDelaySeconds,\n  maxBackoffSeconds,\n  pollAttempt: 0,\n  nextWaitSeconds: pollBaseDelaySeconds,\n  requestedAt: new Date().toISOString()\n} }];"
       },
       "id": "validate_1",
       "name": "Validate Proposal",
@@ -58,7 +58,7 @@
         "url": "={{$env.APPROVAL_GATEWAY_URL || ''}}",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ {\n  channel: ['telegram', 'whatsapp'],\n  actionType: 'pr_or_deploy',\n  risk: $json.risk,\n  message: `Approve change for ${$json.repo} on branch ${$json.branch}?`,\n  metadata: {\n    repo: $json.repo,\n    branch: $json.branch,\n    changeSummary: $json.changeSummary,\n    deployTarget: $json.deployTarget || 'none'\n  }\n} }}"
+        "jsonBody": "={{ {\n  channel: ['telegram', 'whatsapp'],\n  actionType: 'pr_or_deploy',\n  risk: $json.risk,\n  message: `Approve change for ${$json.repo} on branch ${$json.branch}?`,\n  metadata: {\n    repo: $json.repo,\n    branch: $json.branch,\n    changeSummary: $json.changeSummary,\n    deployTarget: $json.deployTarget || 'none'\n  },\n  simulateDecision: $json.simulateDecision || '',\n  simulateDelaySeconds: $json.simulateDelaySeconds || 0\n} }}"
       },
       "id": "request_approval_1",
       "name": "Request Human Approval",
@@ -71,7 +71,21 @@
     },
     {
       "parameters": {
-        "amount": 30,
+        "mode": "runOnceForAllItems",
+        "jsCode": "const request = items[0].json;\nconst requestId = request.requestId || request.data?.requestId || '';\nif (!requestId) {\n  throw new Error('Approval gateway did not return requestId');\n}\nreturn [{ json: {\n  ...request,\n  approvalRequestId: requestId,\n  approvalStatus: 'pending',\n  pollAttempt: 0,\n  nextWaitSeconds: Number(request.pollBaseDelaySeconds || 15)\n} }];"
+      },
+      "id": "init_poll_1",
+      "name": "Initialize Poll State",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1220,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "amount": "={{$json.nextWaitSeconds || $json.pollBaseDelaySeconds || 15}}",
         "unit": "seconds"
       },
       "id": "wait_1",
@@ -79,7 +93,7 @@
       "type": "n8n-nodes-base.wait",
       "typeVersion": 1.1,
       "position": [
-        1220,
+        1460,
         160
       ]
     },
@@ -92,7 +106,7 @@
           "parameters": [
             {
               "name": "requestId",
-              "value": "={{$json.requestId || $json.data?.requestId || ''}}"
+              "value": "={{$json.approvalRequestId || ''}}"
             }
           ]
         }
@@ -102,18 +116,31 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        1460,
+        1700,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const statusPayload = items[0].json;\nconst status = (statusPayload.status || statusPayload.data?.status || 'pending').toLowerCase();\nconst approvalRequestId = statusPayload.approvalRequestId || statusPayload.requestId || statusPayload.data?.requestId || '';\nconst pollAttempt = Number(statusPayload.pollAttempt || 0) + 1;\nconst maxPollAttempts = Number(statusPayload.maxPollAttempts || 6);\nconst pollBaseDelaySeconds = Number(statusPayload.pollBaseDelaySeconds || 15);\nconst maxBackoffSeconds = Number(statusPayload.maxBackoffSeconds || 120);\nconst nextWaitSeconds = Math.min(pollBaseDelaySeconds * Math.pow(2, Math.max(0, pollAttempt - 1)), maxBackoffSeconds);\nconst approved = status === 'approved';\nconst rejected = status === 'rejected';\nconst timedOut = !approved && !rejected && pollAttempt >= maxPollAttempts;\nconst continuePolling = !approved && !rejected && !timedOut;\nreturn [{ json: {\n  ...statusPayload,\n  approvalRequestId,\n  approvalStatus: status,\n  pollAttempt,\n  nextWaitSeconds,\n  approved,\n  rejected,\n  timedOut,\n  continuePolling\n} }];"
+      },
+      "id": "evaluate_poll_1",
+      "name": "Evaluate Poll Result",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1940,
         160
       ]
     },
     {
       "parameters": {
         "conditions": {
-          "string": [
+          "boolean": [
             {
-              "value1": "={{$json.status || $json.data?.status || ''}}",
-              "operation": "equal",
-              "value2": "approved"
+              "value1": "={{$json.approved}}",
+              "value2": true
             }
           ]
         }
@@ -123,8 +150,68 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        1700,
+        2180,
         160
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{$json.rejected}}",
+              "value2": true
+            }
+          ]
+        }
+      },
+      "id": "if_rejected_1",
+      "name": "Rejected?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2420,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{$json.timedOut}}",
+              "value2": true
+            }
+          ]
+        }
+      },
+      "id": "if_timeout_1",
+      "name": "Timed Out?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2660,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{$json.continuePolling}}",
+              "value2": true
+            }
+          ]
+        }
+      },
+      "id": "if_continue_1",
+      "name": "Continue Polling?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2900,
+        260
       ]
     },
     {
@@ -136,8 +223,8 @@
       "type": "n8n-nodes-base.executeCommand",
       "typeVersion": 1,
       "position": [
-        1940,
-        100
+        2420,
+        80
       ]
     },
     {
@@ -156,8 +243,8 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        2180,
-        100
+        2660,
+        80
       ]
     },
     {
@@ -169,35 +256,49 @@
       "type": "n8n-nodes-base.executeCommand",
       "typeVersion": 1,
       "position": [
-        2420,
-        40
+        2900,
+        20
       ]
     },
     {
       "parameters": {
         "respondWith": "json",
-        "responseBody": "={{ { status: 'approved', repo: $json.repo, branch: $json.branch, deployTarget: $json.deployTarget || null } }}"
+        "responseBody": "={{ { status: 'approved', repo: $json.repo, branch: $json.branch, deployTarget: $json.deployTarget || null, approvalRequestId: $json.approvalRequestId, pollAttempt: $json.pollAttempt } }}"
       },
       "id": "respond_ok_1",
       "name": "Respond Approved",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.2,
       "position": [
-        2660,
-        100
+        3140,
+        80
       ]
     },
     {
       "parameters": {
         "respondWith": "json",
-        "responseBody": "={{ { status: 'rejected_or_pending', reason: 'No approval yet or rejected by reviewer.' } }}"
+        "responseBody": "={{ { status: 'rejected', reason: 'Rejected by reviewer.', approvalRequestId: $json.approvalRequestId, pollAttempt: $json.pollAttempt } }}"
       },
       "id": "respond_reject_1",
-      "name": "Respond Not Approved",
+      "name": "Respond Rejected",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.2,
       "position": [
-        1940,
+        3140,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { status: 'timed_out', reason: 'Approval wait window exceeded.', approvalRequestId: $json.approvalRequestId, pollAttempt: $json.pollAttempt } }}"
+      },
+      "id": "respond_timeout_1",
+      "name": "Respond Timed Out",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.2,
+      "position": [
+        3140,
         300
       ]
     },
@@ -261,6 +362,17 @@
       "main": [
         [
           {
+            "node": "Initialize Poll State",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Initialize Poll State": {
+      "main": [
+        [
+          {
             "node": "Wait Before Poll",
             "type": "main",
             "index": 0
@@ -283,6 +395,17 @@
       "main": [
         [
           {
+            "node": "Evaluate Poll Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Evaluate Poll Result": {
+      "main": [
+        [
+          {
             "node": "Approved?",
             "type": "main",
             "index": 0
@@ -301,7 +424,61 @@
         ],
         [
           {
-            "node": "Respond Not Approved",
+            "node": "Rejected?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rejected?": {
+      "main": [
+        [
+          {
+            "node": "Respond Rejected",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Timed Out?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Timed Out?": {
+      "main": [
+        [
+          {
+            "node": "Respond Timed Out",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Continue Polling?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Continue Polling?": {
+      "main": [
+        [
+          {
+            "node": "Wait Before Poll",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond Timed Out",
             "type": "main",
             "index": 0
           }

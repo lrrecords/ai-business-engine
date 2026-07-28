@@ -6,6 +6,14 @@ const HOST = process.env.HOST || '127.0.0.1';
 
 const approvals = new Map();
 
+function normalizeDecision(value) {
+  const normalized = String(value || '').toLowerCase();
+  if (normalized === 'approved' || normalized === 'rejected') {
+    return normalized;
+  }
+  return '';
+}
+
 function sendJson(res, statusCode, payload) {
   const body = JSON.stringify(payload);
   res.writeHead(statusCode, {
@@ -61,8 +69,26 @@ function createApproval(body) {
     metadata: body.metadata || {},
     decision: null,
     reviewer: null,
+    simulate: {
+      decision: normalizeDecision(body.simulateDecision),
+      delaySeconds: Number(body.simulateDelaySeconds || 0),
+    },
   };
   approvals.set(requestId, item);
+
+  const simulateDecision = item.simulate.decision;
+  const simulateDelaySeconds = item.simulate.delaySeconds;
+  if (simulateDecision && Number.isFinite(simulateDelaySeconds) && simulateDelaySeconds >= 0) {
+    setTimeout(() => {
+      // Best-effort simulation for local testing. If already decided, do nothing.
+      const latest = approvals.get(requestId);
+      if (!latest || latest.status !== 'pending') {
+        return;
+      }
+      decideApproval(requestId, simulateDecision, 'mock-auto-simulator');
+    }, simulateDelaySeconds * 1000);
+  }
+
   return item;
 }
 
@@ -71,7 +97,7 @@ function decideApproval(requestId, decision, reviewer) {
   if (!item) {
     return null;
   }
-  const normalized = String(decision || '').toLowerCase();
+  const normalized = normalizeDecision(decision);
   if (normalized !== 'approved' && normalized !== 'rejected') {
     throw new Error('decision must be approved or rejected');
   }
@@ -144,6 +170,24 @@ function router(req, res) {
   if (req.method === 'GET' && path === '/api/approvals') {
     const items = Array.from(approvals.values());
     sendJson(res, 200, { count: items.length, items });
+    return;
+  }
+
+  if (req.method === 'POST' && path === '/api/approvals/simulate') {
+    parseBody(req)
+      .then((body) => {
+        const item = createApproval({
+          channel: body.channel || ['telegram', 'whatsapp'],
+          actionType: body.actionType || 'simulated_approval',
+          risk: body.risk || 'low',
+          message: body.message || 'Simulated approval request',
+          metadata: body.metadata || {},
+          simulateDecision: body.simulateDecision || '',
+          simulateDelaySeconds: body.simulateDelaySeconds || 0,
+        });
+        sendJson(res, 201, item);
+      })
+      .catch((err) => sendJson(res, 400, { error: err.message }));
     return;
   }
 
