@@ -1,0 +1,25 @@
+# Node and n8n
+node_modules/
+npm-debug.log*
+.env
+.env.local
+
+# OS/editor
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+
+# Logs and temp
+logs/
+tmp/
+*.log
+
+# Build artifacts
+dist/
+coverage/
+
+# Local data exports
+exports/
+backups/
+*.zip
