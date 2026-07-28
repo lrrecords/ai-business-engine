@@ -35,12 +35,13 @@ Create a `.env` file in `frontend/dashboard-app` if you want to override default
 VITE_APPROVAL_GATEWAY_BASE_URL=http://127.0.0.1:8787
 VITE_TRIAGE_REPORT_URL=https://github.com/lrrecords/ai-business-engine/blob/main/docs/REPO-TRIAGE-REPORT.md
 VITE_AUDIT_TRAIL_URL=https://github.com/lrrecords/ai-business-engine/blob/main/docs/REPO-OPS-RUNBOOK.md
+VITE_GATEWAY_POLL_INTERVAL_MS=15000
 ```
 
 Defaults are used automatically when variables are not provided.
 
 ## Next Integration Steps
-1. Wire approvals and escalations API calls.
-2. Connect repo triage summary to generated report metadata.
-3. Add workflow health endpoint bindings from n8n run data.
-4. Add auth and role-based actions for command widgets.
+1. Connect repo triage summary to generated report metadata.
+2. Add workflow health endpoint bindings from n8n run data.
+3. Add auth and role-based actions for command widgets.
+4. Add page routes for Approvals, Portfolio, Trading, and Audit views.

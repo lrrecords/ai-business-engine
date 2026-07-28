@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import './App.css'
 
@@ -15,11 +15,35 @@ type Idea = {
 type ApprovalRecord = {
   requestId: string
   status: string
+  actionType?: string
+  message?: string
+  createdAt?: string
+  updatedAt?: string
 }
 
 type ApprovalListResponse = {
   count: number
   items: ApprovalRecord[]
+}
+
+type EscalationRecord = {
+  escalationId: string
+  severity: string
+  message?: string
+  createdAt?: string
+}
+
+type EscalationListResponse = {
+  count: number
+  items: EscalationRecord[]
+}
+
+type ActivityItem = {
+  id: string
+  type: 'approval' | 'escalation'
+  status: string
+  message: string
+  createdAt: string
 }
 
 const APPROVAL_GATEWAY_BASE_URL =
@@ -33,6 +57,8 @@ const TRIAGE_REPORT_URL =
 const AUDIT_TRAIL_URL =
   (import.meta.env.VITE_AUDIT_TRAIL_URL as string | undefined)?.trim() ||
   'https://github.com/lrrecords/ai-business-engine/blob/main/docs/REPO-OPS-RUNBOOK.md'
+
+const POLL_INTERVAL_MS = Number(import.meta.env.VITE_GATEWAY_POLL_INTERVAL_MS || '15000')
 
 const businesses = [
   { name: 'LR Records', health: 'Healthy', trend: '+8.3%', openIncidents: 0 },
@@ -53,6 +79,9 @@ function App() {
   const [isSubmittingIdea, setIsSubmittingIdea] = useState(false)
   const [isRefreshing, setIsRefreshing] = useState(false)
   const [approvalCount, setApprovalCount] = useState<number | null>(null)
+  const [pendingApprovals, setPendingApprovals] = useState<number | null>(null)
+  const [escalationCount, setEscalationCount] = useState<number | null>(null)
+  const [activityFeed, setActivityFeed] = useState<ActivityItem[]>([])
   const [lastGatewayStatus, setLastGatewayStatus] = useState('Unknown')
   const toastTimerRef = useRef<number | null>(null)
 
@@ -70,8 +99,41 @@ function App() {
     window.open(url, '_blank', 'noopener,noreferrer')
   }
 
-  const refreshApprovals = async () => {
-    setIsRefreshing(true)
+  const toActivityFeed = (approvals: ApprovalRecord[], escalations: EscalationRecord[]): ActivityItem[] => {
+    const approvalItems = approvals.map((item) => ({
+      id: `approval-${item.requestId}`,
+      type: 'approval' as const,
+      status: item.status || 'pending',
+      message: item.message || item.actionType || 'Approval request created',
+      createdAt: item.updatedAt || item.createdAt || new Date().toISOString(),
+    }))
+
+    const escalationItems = escalations.map((item) => ({
+      id: `escalation-${item.escalationId}`,
+      type: 'escalation' as const,
+      status: item.severity || 'high',
+      message: item.message || 'Escalation triggered',
+      createdAt: item.createdAt || new Date().toISOString(),
+    }))
+
+    return [...approvalItems, ...escalationItems]
+      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+      .slice(0, 8)
+  }
+
+  const formatTimestamp = (value: string) => {
+    const date = new Date(value)
+    if (Number.isNaN(date.getTime())) {
+      return 'unknown time'
+    }
+    return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+  }
+
+  const fetchGatewaySnapshot = async (options?: { silent?: boolean }) => {
+    if (!options?.silent) {
+      setIsRefreshing(true)
+    }
+
     try {
       const healthResponse = await fetch(`${APPROVAL_GATEWAY_BASE_URL}/health`)
       if (!healthResponse.ok) {
@@ -83,17 +145,39 @@ function App() {
         throw new Error(`approvals fetch failed (${approvalsResponse.status})`)
       }
 
+      const escalationsResponse = await fetch(`${APPROVAL_GATEWAY_BASE_URL}/api/escalations`)
+      if (!escalationsResponse.ok) {
+        throw new Error(`escalations fetch failed (${escalationsResponse.status})`)
+      }
+
       const body = (await approvalsResponse.json()) as ApprovalListResponse
+      const escalationsBody = (await escalationsResponse.json()) as EscalationListResponse
+      const pending = body.items.filter((item) => item.status === 'pending').length
+
       setApprovalCount(body.count)
+      setPendingApprovals(pending)
+      setEscalationCount(escalationsBody.count)
+      setActivityFeed(toActivityFeed(body.items, escalationsBody.items))
       setLastGatewayStatus('Online')
-      showToast(`Refreshed approvals (${body.count} total)`)
+      if (!options?.silent) {
+        showToast(`Refreshed approvals (${body.count} total)`)
+      }
     } catch (error) {
       setLastGatewayStatus('Offline')
+      setActivityFeed([])
       const message = error instanceof Error ? error.message : 'unknown error'
-      showToast(`Refresh failed: ${message}`)
+      if (!options?.silent) {
+        showToast(`Refresh failed: ${message}`)
+      }
     } finally {
-      setIsRefreshing(false)
+      if (!options?.silent) {
+        setIsRefreshing(false)
+      }
     }
+  }
+
+  const refreshApprovals = async () => {
+    await fetchGatewaySnapshot()
   }
 
   const openApprovals = () => {
@@ -141,6 +225,7 @@ function App() {
       setApprovalCount((prev) => (prev === null ? 1 : prev + 1))
       event.currentTarget.reset()
       showToast(`Queued approval ${approval.requestId.slice(0, 8)} for ${payload.title}`)
+      await fetchGatewaySnapshot({ silent: true })
     } catch (error) {
       const message = error instanceof Error ? error.message : 'unknown error'
       showToast(`Queue failed: ${message}`)
@@ -148,6 +233,18 @@ function App() {
       setIsSubmittingIdea(false)
     }
   }
+
+  useEffect(() => {
+    void fetchGatewaySnapshot({ silent: true })
+
+    const interval = window.setInterval(() => {
+      void fetchGatewaySnapshot({ silent: true })
+    }, Number.isFinite(POLL_INTERVAL_MS) && POLL_INTERVAL_MS >= 3000 ? POLL_INTERVAL_MS : 15000)
+
+    return () => {
+      window.clearInterval(interval)
+    }
+  }, [])
 
   return (
     <div className="app-shell">
@@ -182,7 +279,7 @@ function App() {
           {kpis.map((kpi) => (
             <article key={kpi.label} className={`panel kpi ${kpi.tone === 'danger' ? 'urgent' : ''}`}>
               <h3>{kpi.label}</h3>
-              <p className="metric">{kpi.value}</p>
+              <p className="metric">{kpi.label === 'Pending Approvals' && pendingApprovals !== null ? String(pendingApprovals) : kpi.value}</p>
               <p className={`delta ${kpi.tone}`}>{kpi.detail}</p>
             </article>
           ))}
@@ -335,10 +432,30 @@ function App() {
             <p className="metric small">4h 35m saved today</p>
             <p>Tasks completed: 38</p>
             <p>Approval SLA avg: 6m 12s</p>
+            <p className="mini-note">Escalations: {escalationCount ?? 'n/a'}</p>
             <button className="btn ghost wide" onClick={() => openExternal(AUDIT_TRAIL_URL)}>
               Open Audit Trail
             </button>
           </article>
+        </section>
+
+        <section className="panel activity-panel">
+          <h3>Live Activity Feed</h3>
+          {activityFeed.length === 0 ? (
+            <p className="mini-note">No activity loaded yet. Keep the gateway running and click Refresh if needed.</p>
+          ) : (
+            <ul className="activity-feed">
+              {activityFeed.map((item) => (
+                <li key={item.id}>
+                  <span className={`pill ${item.type === 'escalation' ? 'bad' : item.status === 'approved' ? 'ok' : item.status === 'rejected' ? 'bad' : 'warn'}`}>
+                    {item.type === 'escalation' ? 'Escalation' : item.status}
+                  </span>
+                  <strong>{item.message}</strong>
+                  <em>{formatTimestamp(item.createdAt)}</em>
+                </li>
+              ))}
+            </ul>
+          )}
         </section>
       </main>
 
