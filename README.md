@@ -48,6 +48,7 @@ Week 1 Foundation:
 - Repo intake protocol: docs/REPO-INTAKE-PROTOCOL.md
 - Phase 1 n8n orchestration specs: docs/PHASE1-N8N-ORCHESTRATION-SPECS.md
 - Approval gateway mock: docs/APPROVAL-GATEWAY-MOCK.md
+- Escalation dispatch workflow: docs/ESCALATION-DISPATCH-WORKFLOW.md
 - Repo ops runbook: docs/REPO-OPS-RUNBOOK.md
 - Agent ecosystem: docs/AGENT-ECOSYSTEM.md
 - OpenManus adapter: agents/openmanus-adapter.md

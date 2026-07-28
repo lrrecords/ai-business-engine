@@ -12,11 +12,13 @@ These templates are designed for local-first execution with human approvals for 
 - `workflows/06-repo-scanner.json`
 - `workflows/07-repo-triage.json`
 - `workflows/08-approval-gated-pr-deploy.json`
+- `workflows/09-escalation-dispatch.json`
 
 ## Import Order
 1. `06-repo-scanner.json`
 2. `07-repo-triage.json`
 3. `08-approval-gated-pr-deploy.json`
+4. `09-escalation-dispatch.json`
 
 Import from n8n: Workflows > Import from File.
 
@@ -30,12 +32,20 @@ Set these in your n8n environment or credentials:
 - `APPROVAL_GATEWAY_URL`: endpoint that creates approval requests for Telegram + WhatsApp
 - `APPROVAL_STATUS_URL`: endpoint that returns approval status by request ID
 - `ESCALATION_GATEWAY_URL`: endpoint for urgent timeout escalation notifications
+- `TELEGRAM_ALERT_WEBHOOK_URL`: Telegram alert relay endpoint used by Flow 09
+- `WHATSAPP_ALERT_WEBHOOK_URL`: WhatsApp alert relay endpoint used by Flow 09
+- `EMAIL_ALERT_WEBHOOK_URL`: Email alert relay endpoint used by Flow 09
 
 Local mock defaults for immediate testing:
 - `APPROVAL_GATEWAY_URL=http://127.0.0.1:8787/api/approvals`
 - `APPROVAL_STATUS_URL=http://127.0.0.1:8787/api/approvals/status`
 - `ESCALATION_GATEWAY_URL=http://127.0.0.1:8787/api/escalations`
 - See `docs/APPROVAL-GATEWAY-MOCK.md` for setup and smoke tests.
+
+n8n-native escalation routing option:
+- Set `ESCALATION_GATEWAY_URL` to Flow 09 webhook URL (`/webhook/escalation-dispatch`)
+- Configure channel relays for Flow 09 in `TELEGRAM_ALERT_WEBHOOK_URL`, `WHATSAPP_ALERT_WEBHOOK_URL`, and `EMAIL_ALERT_WEBHOOK_URL`
+- See `docs/ESCALATION-DISPATCH-WORKFLOW.md` for payload and routing details.
 
 ## Flow 1: Repo Scanner
 File: `workflows/06-repo-scanner.json`
@@ -106,6 +116,22 @@ File: `workflows/08-approval-gated-pr-deploy.json`
 - `Respond Rejected`
 - `Respond Timed Out`
 
+## Flow 4: Escalation Dispatch
+File: `workflows/09-escalation-dispatch.json`
+
+### Behavior
+- Accepts escalation events via webhook `escalation-dispatch`.
+- Normalizes severity and channel intent.
+- Applies severity defaults when channel override is absent.
+- Dispatches alert payloads to Telegram/WhatsApp/email relay endpoints.
+
+### Main Nodes
+- `Escalation Input` (Webhook)
+- `Normalize Escalation`
+- `Send Telegram?` -> `Dispatch Telegram`
+- `Send WhatsApp?` -> `Dispatch WhatsApp`
+- `Send Email?` -> `Dispatch Email`
+
 ## Payload Contract: Flow 3 Input
 Example webhook payload:
 
@@ -133,7 +159,7 @@ Example webhook payload:
 - Keep trading-related actions in paper/sim mode only.
 
 ## Validation Checklist
-1. Import all 3 workflows in order.
+1. Import all 4 workflows in order.
 2. Configure env vars.
 3. Run `06 Repo Scanner` manually.
 4. Confirm `07 Repo Triage` receives payload and writes report.

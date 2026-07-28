@@ -1,0 +1,228 @@
+{
+  "name": "09 Escalation Dispatch",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "escalation-dispatch",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "webhook_1",
+      "name": "Escalation Input",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        260,
+        260
+      ],
+      "webhookId": "escalation-dispatch"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const payload = items[0].json || {};\nconst severity = String(payload.severity || 'high').toLowerCase();\nconst metadata = payload.metadata || {};\nconst providedChannels = Array.isArray(payload.channel)\n  ? payload.channel.map((c) => String(c).toLowerCase())\n  : [];\n\nlet sendTelegram = false;\nlet sendWhatsApp = false;\nlet sendEmail = false;\n\nif (severity === 'critical' || severity === 'high') {\n  sendTelegram = true;\n  sendWhatsApp = true;\n  sendEmail = true;\n} else if (severity === 'medium') {\n  sendTelegram = true;\n  sendEmail = true;\n} else {\n  sendEmail = true;\n}\n\nif (providedChannels.length > 0) {\n  sendTelegram = providedChannels.includes('telegram');\n  sendWhatsApp = providedChannels.includes('whatsapp');\n  sendEmail = providedChannels.includes('email');\n}\n\nconst createdAt = new Date().toISOString();\nconst message = payload.message || 'Escalation triggered';\nconst summary = `[${severity.toUpperCase()}] ${message}`;\n\nreturn [{\n  json: {\n    severity,\n    message,\n    summary,\n    metadata,\n    createdAt,\n    sendTelegram,\n    sendWhatsApp,\n    sendEmail\n  }\n}];"
+      },
+      "id": "normalize_1",
+      "name": "Normalize Escalation",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        500,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{$json.sendTelegram && !!$env.TELEGRAM_ALERT_WEBHOOK_URL}}",
+              "value2": true
+            }
+          ]
+        }
+      },
+      "id": "if_telegram_1",
+      "name": "Send Telegram?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        760,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.TELEGRAM_ALERT_WEBHOOK_URL || ''}}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ {\n  severity: $json.severity,\n  text: $json.summary,\n  metadata: $json.metadata,\n  createdAt: $json.createdAt\n} }}"
+      },
+      "id": "send_telegram_1",
+      "name": "Dispatch Telegram",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1020,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{$json.sendWhatsApp && !!$env.WHATSAPP_ALERT_WEBHOOK_URL}}",
+              "value2": true
+            }
+          ]
+        }
+      },
+      "id": "if_whatsapp_1",
+      "name": "Send WhatsApp?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        760,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.WHATSAPP_ALERT_WEBHOOK_URL || ''}}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ {\n  severity: $json.severity,\n  text: $json.summary,\n  metadata: $json.metadata,\n  createdAt: $json.createdAt\n} }}"
+      },
+      "id": "send_whatsapp_1",
+      "name": "Dispatch WhatsApp",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1020,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{$json.sendEmail && !!$env.EMAIL_ALERT_WEBHOOK_URL}}",
+              "value2": true
+            }
+          ]
+        }
+      },
+      "id": "if_email_1",
+      "name": "Send Email?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        760,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.EMAIL_ALERT_WEBHOOK_URL || ''}}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ {\n  subject: `[${$json.severity.toUpperCase()}] Escalation Alert`,\n  body: $json.summary,\n  metadata: $json.metadata,\n  createdAt: $json.createdAt\n} }}"
+      },
+      "id": "send_email_1",
+      "name": "Dispatch Email",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1020,
+        400
+      ]
+    }
+  ],
+  "connections": {
+    "Escalation Input": {
+      "main": [
+        [
+          {
+            "node": "Normalize Escalation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Escalation": {
+      "main": [
+        [
+          {
+            "node": "Send Telegram?",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Send WhatsApp?",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Send Email?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Telegram?": {
+      "main": [
+        [
+          {
+            "node": "Dispatch Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Send WhatsApp?": {
+      "main": [
+        [
+          {
+            "node": "Dispatch WhatsApp",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Send Email?": {
+      "main": [
+        [
+          {
+            "node": "Dispatch Email",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "00000000-0000-0000-0000-000000000009",
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "pinData": {},
+  "id": "workflow_09_escalation_dispatch",
+  "tags": []
+}

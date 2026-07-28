@@ -11,3 +11,4 @@ Naming suggestion:
 - 06-repo-scanner.json
 - 07-repo-triage.json
 - 08-approval-gated-pr-deploy.json
+- 09-escalation-dispatch.json
