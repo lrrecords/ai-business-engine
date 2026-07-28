@@ -13,13 +13,13 @@ Track which repositories are integrated, what role they serve, and how they conn
 ## ⭐ Top 10 Shortlist
 > **TODO:** Review the full lists below and highlight your top 10 priority repos for Copilot integration here.
 
-1. <!-- Repo name + reason -->
-2. <!-- Repo name + reason -->
-3. <!-- Repo name + reason -->
-4. <!-- Repo name + reason -->
-5. <!-- Repo name + reason -->
-6. <!-- Repo name + reason -->
-7. <!-- Repo name + reason -->
+1. [maestro-ai](https://github.com/lrrecords/maestro-ai) | my own platform built for label operations
+2. [aquacode](https://github.com/lrrecords/aquacode) | possible alternative to Taskade?
+3. | [revfactory/harness](https://github.com/revfactory/harness) | Meta-skill that designs domain-specific agent teams and specialized agents | HTML | 8,526 |
+4. [accomplish-ai/coworker](https://github.com/accomplish-ai/coworker) | Open source AI coworker that lives on your desktop | TypeScript | 10,920 |
+5. [jo-inc/camofox-browser](https://github.com/jo-inc/camofox-browser) | Stealth headless browser for AI agents — bypass Cloudflare, bot detection, anti-scraping | JavaScript | 8,128 | could be good for browser based tasks and agents
+6. [firecrawl/web-agent](https://github.com/firecrawl/web-agent) | Open-source web data agent optimized for structured web research | TypeScript | 1,141 |
+7. [Drakkar-Software/OctoBot](https://github.com/Drakkar-Software/OctoBot) | Free open source crypto trading bot to automate AI, Grid, DCA and TradingView strategies | Python | 6,268 
 8. <!-- Repo name + reason -->
 9. <!-- Repo name + reason -->
 10. <!-- Repo name + reason -->
