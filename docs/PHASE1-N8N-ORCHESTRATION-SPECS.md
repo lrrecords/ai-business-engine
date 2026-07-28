@@ -30,6 +30,11 @@ Set these in your n8n environment or credentials:
 - `APPROVAL_GATEWAY_URL`: endpoint that creates approval requests for Telegram + WhatsApp
 - `APPROVAL_STATUS_URL`: endpoint that returns approval status by request ID
 
+Local mock defaults for immediate testing:
+- `APPROVAL_GATEWAY_URL=http://127.0.0.1:8787/api/approvals`
+- `APPROVAL_STATUS_URL=http://127.0.0.1:8787/api/approvals/status`
+- See `docs/APPROVAL-GATEWAY-MOCK.md` for setup and smoke tests.
+
 ## Flow 1: Repo Scanner
 File: `workflows/06-repo-scanner.json`
 

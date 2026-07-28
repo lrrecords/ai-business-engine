@@ -1,0 +1,9 @@
+{
+  "name": "approval-gateway-mock",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Local mock approval gateway for n8n Telegram/WhatsApp approval workflows",
+  "scripts": {
+    "start": "node server.js"
+  }
+}
