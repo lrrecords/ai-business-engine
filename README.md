@@ -53,6 +53,7 @@ Week 1 Foundation:
 - Taskade frontend template: docs/taskade-frontend-build-template.csv
 - Dashboard prototype: frontend/dashboard-prototype/README.md
 - Dashboard app (React + TS): frontend/dashboard-app/README.md
+- Frontend deployment guide: docs/FRONTEND_DEPLOYMENT_GUIDE.md
 - Repo ops runbook: docs/REPO-OPS-RUNBOOK.md
 - Agent ecosystem: docs/AGENT-ECOSYSTEM.md
 - OpenManus adapter: agents/openmanus-adapter.md

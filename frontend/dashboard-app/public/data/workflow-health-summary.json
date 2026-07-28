@@ -1,0 +1,8 @@
+{
+  "generatedAt": "2026-07-28T19:10:00Z",
+  "successRate": 93.4,
+  "timedOut24h": 2,
+  "openIncidents": 1,
+  "activeFlows": 4,
+  "source": "workflows/06-09"
+}

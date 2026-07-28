@@ -55,6 +55,15 @@ type RepoTriageSummary = {
   source?: string
 }
 
+type WorkflowHealthSummary = {
+  generatedAt: string
+  successRate: number
+  timedOut24h: number
+  openIncidents: number
+  activeFlows: number
+  source?: string
+}
+
 const APPROVAL_GATEWAY_BASE_URL =
   (import.meta.env.VITE_APPROVAL_GATEWAY_BASE_URL as string | undefined)?.trim() ||
   'http://127.0.0.1:8787'
@@ -70,19 +79,15 @@ const AUDIT_TRAIL_URL =
 const TRIAGE_SUMMARY_URL =
   (import.meta.env.VITE_TRIAGE_SUMMARY_URL as string | undefined)?.trim() || '/data/repo-triage-summary.json'
 
+const WORKFLOW_HEALTH_URL =
+  (import.meta.env.VITE_WORKFLOW_HEALTH_URL as string | undefined)?.trim() || '/data/workflow-health-summary.json'
+
 const POLL_INTERVAL_MS = Number(import.meta.env.VITE_GATEWAY_POLL_INTERVAL_MS || '15000')
 
 const businesses = [
   { name: 'LR Records', health: 'Healthy', trend: '+8.3%', openIncidents: 0 },
   { name: 'Studio Ops', health: 'Watch', trend: '+1.1%', openIncidents: 1 },
   { name: 'Digital Products', health: 'Incident', trend: '-2.4%', openIncidents: 2 },
-]
-
-const kpis = [
-  { label: 'Pending Approvals', value: '12', detail: '+4 in last hour', tone: 'danger' },
-  { label: 'Timed Out (24h)', value: '2', detail: 'Escalation active', tone: 'warn' },
-  { label: 'Workflow Success', value: '93.4%', detail: '+1.2% vs yesterday', tone: 'good' },
-  { label: 'Open Incidents', value: '1', detail: 'Flow 08 timeout branch', tone: 'warn' },
 ]
 
 function App() {
@@ -96,10 +101,41 @@ function App() {
   const [activityFeed, setActivityFeed] = useState<ActivityItem[]>([])
   const [triageSummary, setTriageSummary] = useState<RepoTriageSummary | null>(null)
   const [triageStatus, setTriageStatus] = useState<'idle' | 'loading' | 'ready' | 'error'>('idle')
+  const [workflowHealth, setWorkflowHealth] = useState<WorkflowHealthSummary | null>(null)
+  const [workflowStatus, setWorkflowStatus] = useState<'idle' | 'loading' | 'ready' | 'error'>('idle')
   const [lastGatewayStatus, setLastGatewayStatus] = useState('Unknown')
   const toastTimerRef = useRef<number | null>(null)
 
   const latestIdea = useMemo(() => ideas[0], [ideas])
+  const kpiCards = useMemo(
+    () => [
+      {
+        label: 'Pending Approvals',
+        value: String(pendingApprovals ?? 0),
+        detail: approvalCount !== null ? `${approvalCount} total approvals` : 'Waiting for gateway data',
+        tone: (pendingApprovals ?? 0) > 0 ? 'danger' : 'good',
+      },
+      {
+        label: 'Timed Out (24h)',
+        value: String(workflowHealth?.timedOut24h ?? 0),
+        detail: (workflowHealth?.timedOut24h ?? 0) > 0 ? 'Escalation path active' : 'No timeout incidents',
+        tone: (workflowHealth?.timedOut24h ?? 0) > 0 ? 'warn' : 'good',
+      },
+      {
+        label: 'Workflow Success',
+        value: `${(workflowHealth?.successRate ?? 93.4).toFixed(1)}%`,
+        detail: workflowHealth ? `${workflowHealth.activeFlows} active flows` : 'Waiting for flow health snapshot',
+        tone: (workflowHealth?.successRate ?? 0) >= 90 ? 'good' : 'warn',
+      },
+      {
+        label: 'Open Incidents',
+        value: String(workflowHealth?.openIncidents ?? 0),
+        detail: (workflowHealth?.openIncidents ?? 0) > 0 ? 'Review timeout and rejection branches' : 'No open incidents',
+        tone: (workflowHealth?.openIncidents ?? 0) > 0 ? 'warn' : 'good',
+      },
+    ],
+    [approvalCount, pendingApprovals, workflowHealth],
+  )
 
   const showToast = (message: string) => {
     setToast(message)
@@ -140,6 +176,37 @@ function App() {
       integrateNow,
       watchlist,
       discardForNow,
+      source,
+    }
+  }
+
+  const parseWorkflowHealth = (payload: unknown): WorkflowHealthSummary | null => {
+    if (!payload || typeof payload !== 'object') {
+      return null
+    }
+
+    const record = payload as Record<string, unknown>
+    const generatedAt = typeof record.generatedAt === 'string' ? record.generatedAt : ''
+    const successRate = Number(record.successRate)
+    const timedOut24h = Number(record.timedOut24h)
+    const openIncidents = Number(record.openIncidents)
+    const activeFlows = Number(record.activeFlows)
+    const source = typeof record.source === 'string' ? record.source : undefined
+
+    if (!generatedAt) {
+      return null
+    }
+
+    if (![successRate, timedOut24h, openIncidents, activeFlows].every((value) => Number.isFinite(value))) {
+      return null
+    }
+
+    return {
+      generatedAt,
+      successRate,
+      timedOut24h,
+      openIncidents,
+      activeFlows,
       source,
     }
   }
@@ -244,10 +311,45 @@ function App() {
     }
   }
 
+  const fetchWorkflowHealth = async (options?: { silent?: boolean }) => {
+    if (!options?.silent) {
+      setWorkflowStatus('loading')
+    }
+
+    try {
+      const response = await fetch(WORKFLOW_HEALTH_URL, { cache: 'no-store' })
+      if (!response.ok) {
+        throw new Error(`workflow health fetch failed (${response.status})`)
+      }
+
+      const payload = (await response.json()) as unknown
+      const parsed = parseWorkflowHealth(payload)
+      if (!parsed) {
+        throw new Error('workflow health payload is invalid')
+      }
+
+      setWorkflowHealth(parsed)
+      setWorkflowStatus('ready')
+      if (!options?.silent) {
+        showToast(`Loaded workflow health (${parsed.successRate.toFixed(1)}% success)`)
+      }
+    } catch (error) {
+      setWorkflowStatus('error')
+      if (!options?.silent) {
+        const message = error instanceof Error ? error.message : 'unknown error'
+        showToast(`Workflow health load failed: ${message}`)
+      }
+    }
+  }
+
   const refreshApprovals = async () => {
     setIsRefreshing(true)
     try {
-      await Promise.all([fetchGatewaySnapshot({ silent: true }), fetchTriageSummary({ silent: true })])
+      await Promise.all([
+        fetchGatewaySnapshot({ silent: true }),
+        fetchTriageSummary({ silent: true }),
+        fetchWorkflowHealth({ silent: true }),
+      ])
       showToast('Command Center data refreshed')
     } finally {
       setIsRefreshing(false)
@@ -311,10 +413,12 @@ function App() {
   useEffect(() => {
     void fetchGatewaySnapshot({ silent: true })
     void fetchTriageSummary({ silent: true })
+    void fetchWorkflowHealth({ silent: true })
 
     const interval = window.setInterval(() => {
       void fetchGatewaySnapshot({ silent: true })
       void fetchTriageSummary({ silent: true })
+      void fetchWorkflowHealth({ silent: true })
     }, Number.isFinite(POLL_INTERVAL_MS) && POLL_INTERVAL_MS >= 3000 ? POLL_INTERVAL_MS : 15000)
 
     return () => {
@@ -348,14 +452,21 @@ function App() {
       <main className="dashboard">
         <section className="panel section-title">
           <h2>Critical Ops</h2>
-          <p>Live command and risk posture</p>
+          <p>
+            Live command and risk posture
+            {workflowStatus === 'ready' && workflowHealth
+              ? ` | ${workflowHealth.activeFlows} active flows | Snapshot ${formatTimestamp(workflowHealth.generatedAt)}`
+              : workflowStatus === 'error'
+                ? ' | Workflow health unavailable'
+                : ''}
+          </p>
         </section>
 
         <section className="kpi-grid">
-          {kpis.map((kpi) => (
+          {kpiCards.map((kpi) => (
             <article key={kpi.label} className={`panel kpi ${kpi.tone === 'danger' ? 'urgent' : ''}`}>
               <h3>{kpi.label}</h3>
-              <p className="metric">{kpi.label === 'Pending Approvals' && pendingApprovals !== null ? String(pendingApprovals) : kpi.value}</p>
+              <p className="metric">{kpi.value}</p>
               <p className={`delta ${kpi.tone}`}>{kpi.detail}</p>
             </article>
           ))}
