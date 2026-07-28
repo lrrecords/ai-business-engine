@@ -14,6 +14,8 @@ Provide local HTTP endpoints for approval creation and status polling so the n8n
 - `GET /api/approvals/status?requestId=<id>`
 - `POST /api/approvals/<id>/decision`
 - `GET /api/approvals`
+- `POST /api/escalations`
+- `GET /api/escalations`
 
 Simulation fields accepted on create/simulate endpoints:
 - `simulateDecision`: `approved` or `rejected`
@@ -38,6 +40,9 @@ Set these values in your n8n workflow environment:
 
 - `APPROVAL_GATEWAY_URL=http://127.0.0.1:8787/api/approvals`
 - `APPROVAL_STATUS_URL=http://127.0.0.1:8787/api/approvals/status`
+- `ESCALATION_GATEWAY_URL=http://127.0.0.1:8787/api/escalations`
+
+When `ESCALATION_GATEWAY_URL` is set, Flow 08 sends an urgent escalation payload before returning `timed_out`.
 
 ## Example Calls
 Create approval:

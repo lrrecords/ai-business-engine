@@ -5,6 +5,7 @@ const PORT = Number(process.env.PORT || 8787);
 const HOST = process.env.HOST || '127.0.0.1';
 
 const approvals = new Map();
+const escalations = [];
 
 function normalizeDecision(value) {
   const normalized = String(value || '').toLowerCase();
@@ -188,6 +189,29 @@ function router(req, res) {
         sendJson(res, 201, item);
       })
       .catch((err) => sendJson(res, 400, { error: err.message }));
+    return;
+  }
+
+  if (req.method === 'POST' && path === '/api/escalations') {
+    parseBody(req)
+      .then((body) => {
+        const item = {
+          escalationId: randomUUID(),
+          createdAt: new Date().toISOString(),
+          severity: body.severity || 'high',
+          channel: body.channel || ['telegram', 'whatsapp'],
+          message: body.message || 'Escalation triggered',
+          metadata: body.metadata || {},
+        };
+        escalations.push(item);
+        sendJson(res, 201, item);
+      })
+      .catch((err) => sendJson(res, 400, { error: err.message }));
+    return;
+  }
+
+  if (req.method === 'GET' && path === '/api/escalations') {
+    sendJson(res, 200, { count: escalations.length, items: escalations });
     return;
   }
 

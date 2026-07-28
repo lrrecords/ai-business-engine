@@ -304,6 +304,43 @@
     },
     {
       "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{$env.ESCALATION_GATEWAY_URL || ''}}",
+              "operation": "isNotEmpty"
+            }
+          ]
+        }
+      },
+      "id": "if_escalation_url_1",
+      "name": "Escalation URL Configured?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3140,
+        360
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.ESCALATION_GATEWAY_URL || ''}}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ {\n  severity: 'high',\n  channel: ['telegram', 'whatsapp'],\n  message: `URGENT: approval timed out for ${$json.repo} on branch ${$json.branch}.`,\n  metadata: {\n    approvalRequestId: $json.approvalRequestId,\n    pollAttempt: $json.pollAttempt,\n    risk: $json.risk || 'medium',\n    deployTarget: $json.deployTarget || 'none'\n  }\n} }}"
+      },
+      "id": "send_escalation_1",
+      "name": "Send Timeout Escalation",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3380,
+        320
+      ]
+    },
+    {
+      "parameters": {
         "respondWith": "json",
         "responseBody": "={{ { status: 'accepted_without_approval', repo: $json.repo, branch: $json.branch } }}"
       },
@@ -453,7 +490,7 @@
       "main": [
         [
           {
-            "node": "Respond Timed Out",
+            "node": "Escalation URL Configured?",
             "type": "main",
             "index": 0
           }
@@ -476,6 +513,35 @@
             "index": 0
           }
         ],
+        [
+          {
+            "node": "Escalation URL Configured?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Escalation URL Configured?": {
+      "main": [
+        [
+          {
+            "node": "Send Timeout Escalation",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond Timed Out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Timeout Escalation": {
+      "main": [
         [
           {
             "node": "Respond Timed Out",

@@ -29,10 +29,12 @@ Set these in your n8n environment or credentials:
 - `REPO_SCANNER_WEBHOOK_URL`: full URL for `07-repo-triage` webhook
 - `APPROVAL_GATEWAY_URL`: endpoint that creates approval requests for Telegram + WhatsApp
 - `APPROVAL_STATUS_URL`: endpoint that returns approval status by request ID
+- `ESCALATION_GATEWAY_URL`: endpoint for urgent timeout escalation notifications
 
 Local mock defaults for immediate testing:
 - `APPROVAL_GATEWAY_URL=http://127.0.0.1:8787/api/approvals`
 - `APPROVAL_STATUS_URL=http://127.0.0.1:8787/api/approvals/status`
+- `ESCALATION_GATEWAY_URL=http://127.0.0.1:8787/api/escalations`
 - See `docs/APPROVAL-GATEWAY-MOCK.md` for setup and smoke tests.
 
 ## Flow 1: Repo Scanner
@@ -80,6 +82,7 @@ File: `workflows/08-approval-gated-pr-deploy.json`
 - Validates payload and checks `requiresApproval`.
 - Sends Telegram + WhatsApp approval request for risky actions.
 - Polls approval status with exponential backoff and max-attempt timeout.
+- On timeout, sends an urgent escalation notification if `ESCALATION_GATEWAY_URL` is configured.
 - If approved, prepares branch and optionally runs deploy command.
 - Responds with approved/rejected/timed_out status.
 
