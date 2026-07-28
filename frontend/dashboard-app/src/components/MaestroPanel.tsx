@@ -1,4 +1,9 @@
-export function MaestroPanel() {
+type Props = {
+  onRunSync: () => void
+  onStartRoutine: () => void
+}
+
+export function MaestroPanel({ onRunSync, onStartRoutine }: Props) {
   return (
     <article className="panel maestro">
       <h3>Maestro Control</h3>
@@ -24,8 +29,8 @@ export function MaestroPanel() {
         </div>
       </dl>
       <div className="inline-actions">
-        <button className="btn ghost">Run Sync</button>
-        <button className="btn primary">Start Label Ops Routine</button>
+        <button className="btn ghost" onClick={onRunSync}>Run Sync</button>
+        <button className="btn primary" onClick={onStartRoutine}>Start Label Ops Routine</button>
       </div>
     </article>
   )

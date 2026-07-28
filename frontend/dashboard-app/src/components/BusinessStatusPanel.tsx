@@ -2,9 +2,11 @@ import type { BusinessStatus } from '../types/dashboard'
 
 type Props = {
   businesses: BusinessStatus[]
+  onOpenPortfolio: () => void
+  onRunDigest: () => void
 }
 
-export function BusinessStatusPanel({ businesses }: Props) {
+export function BusinessStatusPanel({ businesses, onOpenPortfolio, onRunDigest }: Props) {
   return (
     <article className="panel business-status">
       <h3>All Businesses Status</h3>
@@ -26,8 +28,8 @@ export function BusinessStatusPanel({ businesses }: Props) {
         ))}
       </ul>
       <div className="inline-actions">
-        <button className="btn ghost">Open Portfolio</button>
-        <button className="btn ghost">Run Digest</button>
+        <button className="btn ghost" onClick={onOpenPortfolio}>Open Portfolio</button>
+        <button className="btn ghost" onClick={onRunDigest}>Run Digest</button>
       </div>
     </article>
   )

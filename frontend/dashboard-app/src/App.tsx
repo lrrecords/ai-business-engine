@@ -1,6 +1,9 @@
 import { BrowserRouter, NavLink, Navigate, Route, Routes } from 'react-router-dom'
+import { ApprovalsPage } from './pages/ApprovalsPage'
+import { AuditPage } from './pages/AuditPage'
 import { CommandCenterPage } from './pages/CommandCenterPage'
-import { SimplePlaceholderPage } from './pages/SimplePlaceholderPage'
+import { PortfolioPage } from './pages/PortfolioPage'
+import { TradingPage } from './pages/TradingPage'
 import './App.css'
 function App() {
   return (
@@ -20,22 +23,10 @@ function App() {
 
         <Routes>
           <Route path="/" element={<CommandCenterPage />} />
-          <Route
-            path="/approvals"
-            element={<SimplePlaceholderPage title="Approvals" description="Approval queue, decisions, and SLA tracking." />}
-          />
-          <Route
-            path="/portfolio"
-            element={<SimplePlaceholderPage title="Portfolio" description="Business health, allocation, and execution throughput." />}
-          />
-          <Route
-            path="/trading"
-            element={<SimplePlaceholderPage title="Trading" description="Paper-mode strategy control and risk monitors." />}
-          />
-          <Route
-            path="/audit"
-            element={<SimplePlaceholderPage title="Audit Trail" description="Execution logs, incidents, and immutable approvals history." />}
-          />
+          <Route path="/approvals" element={<ApprovalsPage />} />
+          <Route path="/portfolio" element={<PortfolioPage />} />
+          <Route path="/trading" element={<TradingPage />} />
+          <Route path="/audit" element={<AuditPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </div>

@@ -1,0 +1,64 @@
+{
+  "generatedAt": "2026-07-28T21:35:00Z",
+  "mode": "paper",
+  "equityUsd": 182450,
+  "dayPnlPercent": 1.84,
+  "maxDrawdownPercent": -3.2,
+  "openPositions": 6,
+  "winRatePercent": 63.7,
+  "source": "mock-contract/octobot-intellectia-blend",
+  "strategies": [
+    {
+      "name": "Trend Pulse",
+      "status": "online",
+      "pair": "BTC/USDT",
+      "timeframe": "15m",
+      "pnlPercent": 2.38,
+      "signal": "buy"
+    },
+    {
+      "name": "Mean Reversion",
+      "status": "paused",
+      "pair": "ETH/USDT",
+      "timeframe": "5m",
+      "pnlPercent": -0.72,
+      "signal": "hold"
+    },
+    {
+      "name": "Breakout Sentinel",
+      "status": "degraded",
+      "pair": "SOL/USDT",
+      "timeframe": "1h",
+      "pnlPercent": 0.91,
+      "signal": "sell"
+    },
+    {
+      "name": "Funding Arbitrage",
+      "status": "online",
+      "pair": "BTC-PERP",
+      "timeframe": "30m",
+      "pnlPercent": 1.22,
+      "signal": "hold"
+    }
+  ],
+  "alerts": [
+    {
+      "id": "alert-001",
+      "severity": "high",
+      "message": "SOL volatility spike above risk budget threshold.",
+      "createdAt": "2026-07-28T21:30:00Z"
+    },
+    {
+      "id": "alert-002",
+      "severity": "medium",
+      "message": "Exchange latency degraded on derivatives endpoint.",
+      "createdAt": "2026-07-28T21:26:00Z"
+    },
+    {
+      "id": "alert-003",
+      "severity": "low",
+      "message": "Rebalance recommendation: reduce BTC concentration by 3%.",
+      "createdAt": "2026-07-28T21:18:00Z"
+    }
+  ]
+}

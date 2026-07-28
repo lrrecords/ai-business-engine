@@ -73,3 +73,42 @@ export type BusinessStatus = {
   trend: string
   openIncidents: number
 }
+
+export type TradingStrategy = {
+  name: string
+  status: 'online' | 'paused' | 'degraded'
+  pair: string
+  timeframe: string
+  pnlPercent: number
+  signal: 'buy' | 'sell' | 'hold'
+}
+
+export type TradingAlert = {
+  id: string
+  severity: 'low' | 'medium' | 'high'
+  message: string
+  createdAt: string
+}
+
+export type TradingDashboardSnapshot = {
+  generatedAt: string
+  mode: 'paper' | 'live'
+  equityUsd: number
+  dayPnlPercent: number
+  maxDrawdownPercent: number
+  openPositions: number
+  winRatePercent: number
+  source?: string
+  strategies: TradingStrategy[]
+  alerts: TradingAlert[]
+}
+
+export type IntegrationState = 'live' | 'mock' | 'stub'
+
+export type IntegrationStatusItem = {
+  key: string
+  label: string
+  state: IntegrationState
+  detail: string
+  route: string
+}

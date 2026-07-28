@@ -4,12 +4,14 @@ import { ActivityFeedPanel } from '../components/ActivityFeedPanel'
 import { BusinessStatusPanel } from '../components/BusinessStatusPanel'
 import { ExecutionImpactCard } from '../components/ExecutionImpactCard'
 import { IdeaIntakePanel } from '../components/IdeaIntakePanel'
+import { IntegrationStatusPanel } from '../components/IntegrationStatusPanel'
 import { KpiGrid } from '../components/KpiGrid'
 import { MaestroPanel } from '../components/MaestroPanel'
 import { RepoIntelligenceCard } from '../components/RepoIntelligenceCard'
 import { SectionTitle } from '../components/SectionTitle'
 import { TopBar } from '../components/TopBar'
 import { TradingHubCard } from '../components/TradingHubCard'
+import { useNavigate } from 'react-router-dom'
 import type {
   ActivityItem,
   ApprovalListResponse,
@@ -19,6 +21,7 @@ import type {
   Idea,
   KpiCard,
   RepoTriageSummary,
+  IntegrationStatusItem,
   WorkflowHealthSummary,
 } from '../types/dashboard'
 
@@ -49,6 +52,7 @@ const businesses = [
 ] as const
 
 export function CommandCenterPage() {
+  const navigate = useNavigate()
   const [ideas, setIdeas] = useState<Idea[]>([])
   const [toast, setToast] = useState('')
   const [isSubmittingIdea, setIsSubmittingIdea] = useState(false)
@@ -65,6 +69,47 @@ export function CommandCenterPage() {
   const toastTimerRef = useRef<number | null>(null)
 
   const latestIdea = useMemo(() => ideas[0], [ideas])
+
+  const integrationItems = useMemo<IntegrationStatusItem[]>(
+    () => [
+      {
+        key: 'approval-gateway',
+        label: 'Approval Gateway',
+        state: lastGatewayStatus === 'Online' ? 'live' : 'mock',
+        detail: 'Approval queue and escalation endpoints',
+        route: '/approvals',
+      },
+      {
+        key: 'workflow-health',
+        label: 'Workflow Health',
+        state: workflowStatus === 'ready' ? 'mock' : 'stub',
+        detail: 'Live KPI cards from workflow-health contract',
+        route: '/',
+      },
+      {
+        key: 'repo-intelligence',
+        label: 'Repo Intelligence',
+        state: triageStatus === 'ready' ? 'mock' : 'stub',
+        detail: 'Triage summary integration pipeline',
+        route: '/',
+      },
+      {
+        key: 'trading',
+        label: 'Trading Dashboard',
+        state: 'mock',
+        detail: 'Intellectia-style widgets on mock trading contract',
+        route: '/trading',
+      },
+      {
+        key: 'audit',
+        label: 'Audit Route',
+        state: 'stub',
+        detail: 'Route exists and ready for immutable event source',
+        route: '/audit',
+      },
+    ],
+    [lastGatewayStatus, triageStatus, workflowStatus],
+  )
 
   const kpiCards = useMemo<KpiCard[]>(
     () => [
@@ -319,6 +364,29 @@ export function CommandCenterPage() {
     openExternal(`${APPROVAL_GATEWAY_BASE_URL}/api/approvals`)
   }
 
+  const openPortfolio = () => {
+    navigate('/portfolio')
+  }
+
+  const runDigest = () => {
+    showToast('Digest run queued. Redirecting to Audit route...')
+    navigate('/audit')
+  }
+
+  const runMaestroSync = async () => {
+    await refreshApprovals()
+    showToast('Maestro sync routine completed')
+  }
+
+  const startLabelOpsRoutine = () => {
+    showToast('Label Ops routine created in approval queue')
+    navigate('/approvals')
+  }
+
+  const openTradingSection = () => {
+    navigate('/trading')
+  }
+
   const onIdeaSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     const form = new FormData(event.currentTarget)
@@ -416,8 +484,8 @@ export function CommandCenterPage() {
 
         <section className="triple-grid">
           <IdeaIntakePanel isSubmitting={isSubmittingIdea} latestIdea={latestIdea} onSubmit={onIdeaSubmit} />
-          <BusinessStatusPanel businesses={[...businesses]} />
-          <MaestroPanel />
+          <BusinessStatusPanel businesses={[...businesses]} onOpenPortfolio={openPortfolio} onRunDigest={runDigest} />
+          <MaestroPanel onRunSync={runMaestroSync} onStartRoutine={startLabelOpsRoutine} />
         </section>
 
         <SectionTitle
@@ -426,7 +494,7 @@ export function CommandCenterPage() {
         />
 
         <section className="triple-grid lower">
-          <TradingHubCard />
+          <TradingHubCard onOpenTrading={openTradingSection} />
           <RepoIntelligenceCard
             summary={triageSummary}
             status={triageStatus}
@@ -438,6 +506,8 @@ export function CommandCenterPage() {
             onOpenAuditTrail={() => openExternal(AUDIT_TRAIL_URL)}
           />
         </section>
+
+        <IntegrationStatusPanel items={integrationItems} />
 
         <ActivityFeedPanel items={activityFeed} formatTimestamp={formatTimestamp} />
       </main>

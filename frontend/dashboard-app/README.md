@@ -7,8 +7,9 @@ Includes:
 - Command Center dashboard shell
 - Idea Intake widget
 - Multi-Business Status section
-- Trading Hub preview widget
+- Trading route with Intellectia-style widget layout
 - Maestro status and command panel
+- Integration Status panel (live/mock/stub visibility)
 
 ## Run Locally
 From repository root:
@@ -45,6 +46,7 @@ VITE_TRIAGE_REPORT_URL=https://github.com/lrrecords/ai-business-engine/blob/main
 VITE_AUDIT_TRAIL_URL=https://github.com/lrrecords/ai-business-engine/blob/main/docs/REPO-OPS-RUNBOOK.md
 VITE_TRIAGE_SUMMARY_URL=/data/repo-triage-summary.json
 VITE_WORKFLOW_HEALTH_URL=/data/workflow-health-summary.json
+VITE_TRADING_DASHBOARD_URL=/data/trading-dashboard.json
 VITE_GATEWAY_POLL_INTERVAL_MS=15000
 ```
 
