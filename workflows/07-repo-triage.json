@@ -1,0 +1,239 @@
+{
+  "name": "07 Repo Triage",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "repo-triage",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "webhook_1",
+      "name": "Repo Scan Input",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        260,
+        280
+      ],
+      "webhookId": "repo-triage-webhook"
+    },
+    {
+      "parameters": {
+        "keepOnlySet": false,
+        "values": {
+          "string": [
+            {
+              "name": "workspacePath",
+              "value": "={{$env.WORKSPACE_PATH || '.'}}"
+            },
+            {
+              "name": "starredPath",
+              "value": "={{$env.STARRED_OUTPUT_PATH || 'docs/starred-repos.json'}}"
+            },
+            {
+              "name": "reportPath",
+              "value": "={{$env.TRIAGE_REPORT_PATH || 'docs/REPO-TRIAGE-REPORT.md'}}"
+            }
+          ]
+        }
+      },
+      "id": "set_paths_1",
+      "name": "Set Triage Paths",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        500,
+        280
+      ]
+    },
+    {
+      "parameters": {
+        "command": "=cd {{$json.workspacePath}}; pwsh -File ./scripts/repo-triage.ps1 -InputPath {{$json.starredPath}} -OutputPath {{$json.reportPath}}"
+      },
+      "id": "exec_triage_1",
+      "name": "Run Triage Script",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        740,
+        280
+      ]
+    },
+    {
+      "parameters": {
+        "filePath": "={{$json.reportPath}}"
+      },
+      "id": "read_report_1",
+      "name": "Read Triage Report",
+      "type": "n8n-nodes-base.readBinaryFile",
+      "typeVersion": 1,
+      "position": [
+        980,
+        280
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const item = items[0];\nconst b = item.binary?.data;\nif (!b?.data) throw new Error('No triage report available.');\nconst text = Buffer.from(b.data, 'base64').toString('utf8');\nconst valueFor = (label) => {\n  const re = new RegExp(`- ${label}:\\\\s*(\\\\d+)`, 'i');\n  const m = text.match(re);\n  return m ? Number(m[1]) : 0;\n};\nconst total = valueFor('Total analyzed');\nconst integrate = valueFor('Integrate now');\nconst watch = valueFor('Watchlist');\nconst discard = valueFor('Discard for now');\nconst approvalNeeded = integrate > 0;\nreturn [{ json: {\n  triagedAt: new Date().toISOString(),\n  total,\n  integrate,\n  watch,\n  discard,\n  approvalNeeded,\n  summary: `Triage complete: ${integrate} integrate, ${watch} watch, ${discard} discard.`,\n  reportPath: item.json.reportPath\n}}];"
+      },
+      "id": "parse_report_1",
+      "name": "Parse Triage Summary",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1220,
+        280
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{$json.approvalNeeded}}",
+              "value2": true
+            }
+          ]
+        }
+      },
+      "id": "if_approval_1",
+      "name": "Needs Approval?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1460,
+        280
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.APPROVAL_GATEWAY_URL || ''}}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ {\n  channel: ['telegram', 'whatsapp'],\n  actionType: 'repo_integration_batch',\n  risk: 'medium',\n  message: $json.summary,\n  metadata: { reportPath: $json.reportPath, integrateCount: $json.integrate }\n} }}"
+      },
+      "id": "request_approval_1",
+      "name": "Request Integration Approval",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1700,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { status: 'ok', triage: $json } }}"
+      },
+      "id": "respond_1",
+      "name": "Webhook Response",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.2,
+      "position": [
+        1940,
+        280
+      ]
+    }
+  ],
+  "connections": {
+    "Repo Scan Input": {
+      "main": [
+        [
+          {
+            "node": "Set Triage Paths",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Triage Paths": {
+      "main": [
+        [
+          {
+            "node": "Run Triage Script",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Triage Script": {
+      "main": [
+        [
+          {
+            "node": "Read Triage Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Triage Report": {
+      "main": [
+        [
+          {
+            "node": "Parse Triage Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Triage Summary": {
+      "main": [
+        [
+          {
+            "node": "Needs Approval?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Needs Approval?": {
+      "main": [
+        [
+          {
+            "node": "Request Integration Approval",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Webhook Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Request Integration Approval": {
+      "main": [
+        [
+          {
+            "node": "Webhook Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "00000000-0000-0000-0000-000000000007",
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "pinData": {},
+  "id": "workflow_07_repo_triage",
+  "tags": []
+}

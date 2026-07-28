@@ -1,0 +1,233 @@
+{
+  "name": "06 Repo Scanner",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "manual_trigger_1",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        260,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 24
+            }
+          ]
+        }
+      },
+      "id": "schedule_trigger_1",
+      "name": "Daily Scan",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        260,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "passThrough",
+        "output": "input1"
+      },
+      "id": "merge_trigger_1",
+      "name": "Merge Triggers",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [
+        500,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "keepOnlySet": false,
+        "values": {
+          "string": [
+            {
+              "name": "workspacePath",
+              "value": "={{$env.WORKSPACE_PATH || '.'}}"
+            },
+            {
+              "name": "starredOutputPath",
+              "value": "={{$env.STARRED_OUTPUT_PATH || 'docs/starred-repos.json'}}"
+            },
+            {
+              "name": "scanActor",
+              "value": "n8n-repo-scanner"
+            }
+          ]
+        }
+      },
+      "id": "set_config_1",
+      "name": "Set Scanner Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        740,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "command": "=cd {{$json.workspacePath}}; pwsh -File ./scripts/github-starred-sync.ps1 -OutputPath {{$json.starredOutputPath}}"
+      },
+      "id": "exec_sync_1",
+      "name": "Sync Starred Repos",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        980,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "filePath": "={{$json.starredOutputPath}}"
+      },
+      "id": "read_starred_1",
+      "name": "Read Starred JSON",
+      "type": "n8n-nodes-base.readBinaryFile",
+      "typeVersion": 1,
+      "position": [
+        1220,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const item = items[0];\nconst b = item.binary?.data;\nif (!b?.data) {\n  throw new Error('No starred JSON file found.');\n}\nconst text = Buffer.from(b.data, 'base64').toString('utf8');\nconst repos = JSON.parse(text);\nconst count = Array.isArray(repos) ? repos.length : 0;\nreturn [{ json: {\n  scannedAt: new Date().toISOString(),\n  sourcePath: item.json.starredOutputPath,\n  totalStarred: count,\n  repos\n}}];"
+      },
+      "id": "parse_starred_1",
+      "name": "Parse Starred Data",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1460,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.REPO_SCANNER_WEBHOOK_URL || ''}}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{$json}}",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true
+            }
+          }
+        }
+      },
+      "id": "send_triage_input_1",
+      "name": "Send To Repo Triage",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1700,
+        320
+      ]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Merge Triggers",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Daily Scan": {
+      "main": [
+        [
+          {
+            "node": "Merge Triggers",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge Triggers": {
+      "main": [
+        [
+          {
+            "node": "Set Scanner Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Scanner Config": {
+      "main": [
+        [
+          {
+            "node": "Sync Starred Repos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sync Starred Repos": {
+      "main": [
+        [
+          {
+            "node": "Read Starred JSON",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Starred JSON": {
+      "main": [
+        [
+          {
+            "node": "Parse Starred Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Starred Data": {
+      "main": [
+        [
+          {
+            "node": "Send To Repo Triage",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "00000000-0000-0000-0000-000000000006",
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "pinData": {},
+  "id": "workflow_06_repo_scanner",
+  "tags": []
+}

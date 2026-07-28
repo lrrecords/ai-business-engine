@@ -46,6 +46,7 @@ Week 1 Foundation:
 - Repo catalog: docs/REPO-INTEGRATION-CATALOG.md
 - Repo triage report: docs/REPO-TRIAGE-REPORT.md
 - Repo intake protocol: docs/REPO-INTAKE-PROTOCOL.md
+- Phase 1 n8n orchestration specs: docs/PHASE1-N8N-ORCHESTRATION-SPECS.md
 - Repo ops runbook: docs/REPO-OPS-RUNBOOK.md
 - Agent ecosystem: docs/AGENT-ECOSYSTEM.md
 - OpenManus adapter: agents/openmanus-adapter.md
