@@ -46,6 +46,15 @@ type ActivityItem = {
   createdAt: string
 }
 
+type RepoTriageSummary = {
+  generatedAt: string
+  totalAnalyzed: number
+  integrateNow: number
+  watchlist: number
+  discardForNow: number
+  source?: string
+}
+
 const APPROVAL_GATEWAY_BASE_URL =
   (import.meta.env.VITE_APPROVAL_GATEWAY_BASE_URL as string | undefined)?.trim() ||
   'http://127.0.0.1:8787'
@@ -57,6 +66,9 @@ const TRIAGE_REPORT_URL =
 const AUDIT_TRAIL_URL =
   (import.meta.env.VITE_AUDIT_TRAIL_URL as string | undefined)?.trim() ||
   'https://github.com/lrrecords/ai-business-engine/blob/main/docs/REPO-OPS-RUNBOOK.md'
+
+const TRIAGE_SUMMARY_URL =
+  (import.meta.env.VITE_TRIAGE_SUMMARY_URL as string | undefined)?.trim() || '/data/repo-triage-summary.json'
 
 const POLL_INTERVAL_MS = Number(import.meta.env.VITE_GATEWAY_POLL_INTERVAL_MS || '15000')
 
@@ -82,6 +94,8 @@ function App() {
   const [pendingApprovals, setPendingApprovals] = useState<number | null>(null)
   const [escalationCount, setEscalationCount] = useState<number | null>(null)
   const [activityFeed, setActivityFeed] = useState<ActivityItem[]>([])
+  const [triageSummary, setTriageSummary] = useState<RepoTriageSummary | null>(null)
+  const [triageStatus, setTriageStatus] = useState<'idle' | 'loading' | 'ready' | 'error'>('idle')
   const [lastGatewayStatus, setLastGatewayStatus] = useState('Unknown')
   const toastTimerRef = useRef<number | null>(null)
 
@@ -97,6 +111,37 @@ function App() {
 
   const openExternal = (url: string) => {
     window.open(url, '_blank', 'noopener,noreferrer')
+  }
+
+  const parseTriageSummary = (payload: unknown): RepoTriageSummary | null => {
+    if (!payload || typeof payload !== 'object') {
+      return null
+    }
+
+    const record = payload as Record<string, unknown>
+    const generatedAt = typeof record.generatedAt === 'string' ? record.generatedAt : ''
+    const totalAnalyzed = Number(record.totalAnalyzed)
+    const integrateNow = Number(record.integrateNow)
+    const watchlist = Number(record.watchlist)
+    const discardForNow = Number(record.discardForNow)
+    const source = typeof record.source === 'string' ? record.source : undefined
+
+    if (!generatedAt) {
+      return null
+    }
+
+    if (![totalAnalyzed, integrateNow, watchlist, discardForNow].every((value) => Number.isFinite(value))) {
+      return null
+    }
+
+    return {
+      generatedAt,
+      totalAnalyzed,
+      integrateNow,
+      watchlist,
+      discardForNow,
+      source,
+    }
   }
 
   const toActivityFeed = (approvals: ApprovalRecord[], escalations: EscalationRecord[]): ActivityItem[] => {
@@ -130,10 +175,6 @@ function App() {
   }
 
   const fetchGatewaySnapshot = async (options?: { silent?: boolean }) => {
-    if (!options?.silent) {
-      setIsRefreshing(true)
-    }
-
     try {
       const healthResponse = await fetch(`${APPROVAL_GATEWAY_BASE_URL}/health`)
       if (!healthResponse.ok) {
@@ -169,15 +210,48 @@ function App() {
       if (!options?.silent) {
         showToast(`Refresh failed: ${message}`)
       }
-    } finally {
+    }
+  }
+
+  const fetchTriageSummary = async (options?: { silent?: boolean }) => {
+    if (!options?.silent) {
+      setTriageStatus('loading')
+    }
+
+    try {
+      const response = await fetch(TRIAGE_SUMMARY_URL, { cache: 'no-store' })
+      if (!response.ok) {
+        throw new Error(`triage summary fetch failed (${response.status})`)
+      }
+
+      const payload = (await response.json()) as unknown
+      const parsed = parseTriageSummary(payload)
+      if (!parsed) {
+        throw new Error('triage summary payload is invalid')
+      }
+
+      setTriageSummary(parsed)
+      setTriageStatus('ready')
       if (!options?.silent) {
-        setIsRefreshing(false)
+        showToast(`Loaded triage summary (${parsed.totalAnalyzed} analyzed)`)
+      }
+    } catch (error) {
+      setTriageStatus('error')
+      if (!options?.silent) {
+        const message = error instanceof Error ? error.message : 'unknown error'
+        showToast(`Triage load failed: ${message}`)
       }
     }
   }
 
   const refreshApprovals = async () => {
-    await fetchGatewaySnapshot()
+    setIsRefreshing(true)
+    try {
+      await Promise.all([fetchGatewaySnapshot({ silent: true }), fetchTriageSummary({ silent: true })])
+      showToast('Command Center data refreshed')
+    } finally {
+      setIsRefreshing(false)
+    }
   }
 
   const openApprovals = () => {
@@ -236,9 +310,11 @@ function App() {
 
   useEffect(() => {
     void fetchGatewaySnapshot({ silent: true })
+    void fetchTriageSummary({ silent: true })
 
     const interval = window.setInterval(() => {
       void fetchGatewaySnapshot({ silent: true })
+      void fetchTriageSummary({ silent: true })
     }, Number.isFinite(POLL_INTERVAL_MS) && POLL_INTERVAL_MS >= 3000 ? POLL_INTERVAL_MS : 15000)
 
     return () => {
@@ -420,8 +496,19 @@ function App() {
 
           <article className="panel">
             <h3>Repo Intelligence</h3>
-            <p>Integrate: 27 | Watch: 62 | Discard: 11</p>
-            <p className="mini-note">Latest triage is approval-gated and audit tracked.</p>
+            <p>
+              Integrate: {triageSummary?.integrateNow ?? 27} | Watch: {triageSummary?.watchlist ?? 62} | Discard:{' '}
+              {triageSummary?.discardForNow ?? 11}
+            </p>
+            <p className="mini-note">
+              {triageStatus === 'loading' && 'Loading triage summary...'}
+              {triageStatus === 'error' && 'Could not load triage summary; showing defaults.'}
+              {triageStatus === 'ready' && triageSummary
+                ? `Analyzed ${triageSummary.totalAnalyzed} repos at ${formatTimestamp(triageSummary.generatedAt)}${triageSummary.source ? ` | ${triageSummary.source}` : ''}`
+                : triageStatus === 'idle'
+                  ? 'Latest triage is approval-gated and audit tracked.'
+                  : ''}
+            </p>
             <button className="btn ghost wide" onClick={() => openExternal(TRIAGE_REPORT_URL)}>
               Open Triage Report
             </button>

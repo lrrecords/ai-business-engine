@@ -35,6 +35,7 @@ Create a `.env` file in `frontend/dashboard-app` if you want to override default
 VITE_APPROVAL_GATEWAY_BASE_URL=http://127.0.0.1:8787
 VITE_TRIAGE_REPORT_URL=https://github.com/lrrecords/ai-business-engine/blob/main/docs/REPO-TRIAGE-REPORT.md
 VITE_AUDIT_TRAIL_URL=https://github.com/lrrecords/ai-business-engine/blob/main/docs/REPO-OPS-RUNBOOK.md
+VITE_TRIAGE_SUMMARY_URL=/data/repo-triage-summary.json
 VITE_GATEWAY_POLL_INTERVAL_MS=15000
 ```
 
