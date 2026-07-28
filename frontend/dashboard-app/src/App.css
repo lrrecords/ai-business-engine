@@ -1,0 +1,312 @@
+.app-shell {
+  min-height: 100vh;
+  position: relative;
+  overflow-x: hidden;
+}
+
+.bg-grid {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle at 18% 8%, rgba(31, 188, 196, 0.17), transparent 34%),
+    radial-gradient(circle at 84% 78%, rgba(225, 98, 72, 0.12), transparent 33%),
+    linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: auto, auto, 24px 24px, 24px 24px;
+  z-index: 1;
+}
+
+.topbar,
+.dashboard,
+.toast {
+  position: relative;
+  z-index: 2;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.2rem 1.2rem 0.8rem;
+}
+
+.kicker {
+  margin: 0;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+  font: 0.75rem/1.2 var(--mono);
+}
+
+.topbar-actions {
+  display: flex;
+  gap: 0.55rem;
+}
+
+.dashboard {
+  display: grid;
+  gap: 0.9rem;
+  padding: 0 1.2rem 1.2rem;
+}
+
+.panel {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: linear-gradient(180deg, var(--panel), var(--panel-soft));
+  box-shadow: var(--shadow);
+  padding: 0.95rem;
+}
+
+.section-title p {
+  margin: 0.3rem 0 0;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+.kpi-grid,
+.triple-grid {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.kpi-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.triple-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.metric {
+  margin: 0.45rem 0;
+  font: clamp(1.45rem, 2.4vw, 2rem) / 1 var(--mono);
+  letter-spacing: -0.02em;
+}
+
+.metric.small {
+  font-size: 1.25rem;
+}
+
+.delta {
+  margin: 0;
+  font-size: 0.86rem;
+}
+
+.delta.good {
+  color: var(--ok);
+}
+
+.delta.warn {
+  color: var(--warn);
+}
+
+.delta.danger {
+  color: var(--bad);
+}
+
+.urgent {
+  border-color: rgba(225, 98, 72, 0.72);
+  animation: pulse 2.4s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0% {
+    box-shadow: var(--shadow);
+  }
+  50% {
+    box-shadow: 0 10px 32px rgba(225, 98, 72, 0.34);
+  }
+  100% {
+    box-shadow: var(--shadow);
+  }
+}
+
+.btn {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.02);
+  color: var(--text);
+  padding: 0.55rem 0.85rem;
+  cursor: pointer;
+  font-weight: 650;
+}
+
+.btn.primary {
+  background: linear-gradient(150deg, #1db8bf, #14969d);
+  border-color: #0f7d84;
+  color: #04191b;
+}
+
+.btn.ghost {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.wide {
+  width: 100%;
+}
+
+.idea-intake form {
+  margin-top: 0.65rem;
+  display: grid;
+  gap: 0.52rem;
+}
+
+label {
+  display: grid;
+  gap: 0.28rem;
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+
+input,
+select,
+textarea {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: rgba(8, 12, 13, 0.5);
+  color: var(--text);
+  padding: 0.52rem 0.62rem;
+  font: inherit;
+}
+
+.form-row {
+  display: grid;
+  gap: 0.55rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.mini-note {
+  margin-top: 0.65rem;
+  color: var(--muted);
+  font-size: 0.83rem;
+}
+
+.business-status ul {
+  list-style: none;
+  margin: 0.7rem 0;
+  padding: 0;
+  display: grid;
+  gap: 0.56rem;
+}
+
+.business-status li {
+  display: grid;
+  grid-template-columns: 1.2fr auto 1.2fr;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.business-status em {
+  color: var(--muted);
+  font-style: normal;
+  text-align: right;
+}
+
+.pill {
+  display: inline-block;
+  border-radius: 999px;
+  padding: 0.1rem 0.45rem;
+  font: 0.74rem/1.1 var(--mono);
+}
+
+.pill.ok {
+  background: rgba(63, 191, 127, 0.2);
+  color: #88dfaf;
+}
+
+.pill.warn {
+  background: rgba(242, 180, 65, 0.2);
+  color: #ffd48d;
+}
+
+.pill.bad {
+  background: rgba(225, 98, 72, 0.2);
+  color: #ffb2a3;
+}
+
+.pill.neutral {
+  background: rgba(31, 188, 196, 0.2);
+  color: #95ecf0;
+}
+
+.inline-actions {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.maestro dl {
+  margin: 0.7rem 0;
+  display: grid;
+  gap: 0.38rem;
+}
+
+.maestro dl div {
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 1px dashed rgba(148, 162, 168, 0.28);
+  padding-bottom: 0.28rem;
+}
+
+.toast {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  opacity: 0;
+  transform: translateY(7px);
+  transition: opacity 0.18s ease, transform 0.18s ease;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: rgba(18, 24, 26, 0.97);
+  padding: 0.65rem 0.8rem;
+  max-width: 320px;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (max-width: 1080px) {
+  .kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .triple-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .topbar {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .topbar-actions {
+    width: 100%;
+  }
+
+  .topbar-actions .btn {
+    flex: 1;
+  }
+
+  .kpi-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .form-row {
+    grid-template-columns: 1fr;
+  }
+
+  .business-status li {
+    grid-template-columns: 1fr;
+    gap: 0.2rem;
+  }
+
+  .business-status em {
+    text-align: left;
+  }
+}

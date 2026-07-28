@@ -1,0 +1,62 @@
+:root {
+  --bg-1: #121414;
+  --bg-2: #1a1f21;
+  --panel: #1f2528;
+  --panel-soft: #263034;
+  --text: #e9edee;
+  --muted: #9ea7ab;
+  --accent: #27d4db;
+  --ok: #3fbf7f;
+  --warn: #f2b441;
+  --bad: #ef624a;
+  --line: #334045;
+  --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+
+  --sans: 'Source Sans 3', 'Segoe UI', sans-serif;
+  --heading: 'Space Grotesk', 'Segoe UI', sans-serif;
+  --mono: 'IBM Plex Mono', Consolas, monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  color: var(--text);
+  font: 17px/1.45 var(--sans);
+  letter-spacing: 0.02em;
+  background: linear-gradient(130deg, var(--bg-1), var(--bg-2));
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-family: var(--heading);
+}
+
+h1 {
+  font-size: clamp(1.4rem, 3vw, 2rem);
+}
+
+h2 {
+  font-size: 1.02rem;
+}
+
+h3 {
+  font-size: 1rem;
+}
+
+p {
+  margin: 0;
+}
