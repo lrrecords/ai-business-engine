@@ -1,164 +1,1163 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>AI Business Engine - Command Center Prototype</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Source+Sans+3:wght@400;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css" />
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hercules Command Centre</title>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#07071A;--surface:#0F0F26;--surface2:#171733;--surface3:#1F1F42;
+  --gold:#C8A84B;--gold-lt:#E2C060;--gold-dim:rgba(200,168,75,0.10);--gold-border:rgba(200,168,75,0.22);
+  --blue:#4169E1;--blue-dim:rgba(65,105,225,0.12);
+  --green:#22C55E;--green-dim:rgba(34,197,94,0.12);
+  --red:#EF4444;--red-dim:rgba(239,68,68,0.12);
+  --text:#EEEEF8;--muted:#6868A0;--muted2:#9090C0;
+  --border:rgba(255,255,255,0.06);
+  --sidebar:220px;--radius:10px;
+}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);line-height:1.6;display:flex;min-height:100vh;overflow-x:hidden}
+
+/* ── SIDEBAR ─────────────────────────────────── */
+.sidebar{
+  width:var(--sidebar);flex-shrink:0;
+  background:var(--surface);border-right:1px solid var(--border);
+  display:flex;flex-direction:column;
+  position:fixed;top:0;left:0;bottom:0;z-index:50;
+  transition:transform 0.3s ease;
+}
+.sidebar-logo{
+  padding:24px 20px 20px;
+  border-bottom:1px solid var(--border);
+}
+.logo-text{font-family:'Oswald',sans-serif;font-size:1.1rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em}
+.logo-text span{color:var(--gold)}
+.logo-sub{font-size:0.68rem;color:var(--muted);letter-spacing:0.08em;text-transform:uppercase;margin-top:2px}
+.sidebar-status{
+  padding:14px 20px;
+  background:var(--green-dim);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:8px;
+  font-size:0.75rem;color:var(--green);font-weight:500;
+}
+.pulse{width:7px;height:7px;border-radius:50%;background:var(--green);animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(34,197,94,0.4)}50%{opacity:0.7;box-shadow:0 0 0 5px rgba(34,197,94,0)}}
+.nav{padding:16px 0;flex:1;overflow-y:auto}
+.nav-section{padding:0 12px 8px;font-size:0.63rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-top:12px}
+.nav-item{
+  display:flex;align-items:center;gap:10px;
+  padding:9px 20px;cursor:pointer;
+  font-size:0.83rem;color:var(--muted2);font-weight:500;
+  transition:all 0.18s;border-left:2px solid transparent;
+  margin:1px 0;
+}
+.nav-item:hover{color:var(--text);background:var(--gold-dim)}
+.nav-item.active{color:var(--gold);border-left-color:var(--gold);background:var(--gold-dim)}
+.nav-icon{font-size:0.95rem;width:18px;text-align:center}
+.nav-badge{
+  margin-left:auto;background:var(--red);color:#fff;
+  font-size:0.62rem;font-weight:700;
+  padding:2px 6px;border-radius:100px;min-width:18px;text-align:center;
+}
+.sidebar-footer{
+  padding:16px 20px;border-top:1px solid var(--border);
+  font-size:0.76rem;color:var(--muted);
+}
+.time-display{font-family:'JetBrains Mono',monospace;font-size:1rem;color:var(--gold);letter-spacing:0.04em;margin-bottom:4px}
+.date-display{font-size:0.72rem;color:var(--muted)}
+
+/* ── MAIN ────────────────────────────────────── */
+.main{margin-left:var(--sidebar);flex:1;display:flex;flex-direction:column;min-height:100vh}
+.topbar{
+  background:var(--surface);border-bottom:1px solid var(--border);
+  padding:14px 28px;display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:40;
+}
+.topbar-title{font-family:'Oswald',sans-serif;font-size:1rem;font-weight:600;text-transform:uppercase;letter-spacing:0.06em}
+.topbar-actions{display:flex;align-items:center;gap:10px}
+.btn{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:8px 16px;border-radius:6px;border:none;cursor:pointer;
+  font-family:'Oswald',sans-serif;font-size:0.78rem;font-weight:500;
+  letter-spacing:0.08em;text-transform:uppercase;transition:all 0.18s;
+}
+.btn-gold{background:var(--gold);color:#07071A}
+.btn-gold:hover{background:var(--gold-lt);transform:translateY(-1px)}
+.btn-outline{background:transparent;color:var(--text);border:1px solid var(--border)}
+.btn-outline:hover{border-color:var(--gold-border);color:var(--gold)}
+.btn-sm{padding:6px 12px;font-size:0.72rem}
+.btn-icon{padding:8px;border-radius:6px;background:var(--surface2);border:1px solid var(--border);cursor:pointer;font-size:1rem;transition:all 0.18s;color:var(--muted2)}
+.btn-icon:hover{border-color:var(--gold-border);color:var(--gold)}
+
+.content{padding:24px 28px;flex:1}
+
+/* ── SECTIONS ────────────────────────────────── */
+.section{display:none}
+.section.active{display:block}
+
+/* ── CARDS ───────────────────────────────────── */
+.grid{display:grid;gap:16px}
+.grid-2{grid-template-columns:repeat(2,1fr)}
+.grid-3{grid-template-columns:repeat(3,1fr)}
+.grid-4{grid-template-columns:repeat(4,1fr)}
+
+.card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);padding:22px;
+  position:relative;overflow:hidden;
+  transition:border-color 0.2s;
+}
+.card:hover{border-color:var(--gold-border)}
+.card-gold{border-color:var(--gold-border);background:var(--surface2)}
+.card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.card-title{font-family:'Oswald',sans-serif;font-size:0.8rem;font-weight:600;text-transform:uppercase;letter-spacing:0.10em;color:var(--muted2)}
+.card-icon{font-size:1.1rem}
+
+/* ── STAT CARDS ──────────────────────────────── */
+.stat-card .stat-num{font-family:'Oswald',sans-serif;font-size:2.2rem;font-weight:700;color:var(--text);line-height:1}
+.stat-card .stat-num span{color:var(--gold)}
+.stat-card .stat-label{font-size:0.78rem;color:var(--muted);margin-top:6px}
+.stat-card .stat-change{font-size:0.75rem;margin-top:8px;display:flex;align-items:center;gap:4px}
+.stat-card .stat-change.up{color:var(--green)}
+.stat-card .stat-change.down{color:var(--red)}
+
+/* ── AGENTS ──────────────────────────────────── */
+.agent-row{
+  display:flex;align-items:center;gap:12px;
+  padding:12px 0;border-bottom:1px solid var(--border);
+}
+.agent-row:last-child{border-bottom:none;padding-bottom:0}
+.agent-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.agent-dot.active{background:var(--green);animation:pulse 2s infinite}
+.agent-dot.idle{background:var(--muted)}
+.agent-dot.running{background:var(--gold);animation:pulse 1.5s infinite}
+.agent-dot.error{background:var(--red)}
+.agent-info{flex:1}
+.agent-name{font-size:0.85rem;font-weight:500}
+.agent-task{font-size:0.74rem;color:var(--muted);margin-top:2px}
+.agent-meta{text-align:right;font-size:0.72rem;color:var(--muted)}
+.agent-time{font-family:'JetBrains Mono',monospace}
+
+/* ── IDEA INTAKE ─────────────────────────────── */
+.idea-box{
+  background:var(--surface2);border:1px solid var(--gold-border);
+  border-radius:var(--radius);padding:24px;margin-bottom:20px;
+}
+.idea-label{font-family:'Oswald',sans-serif;font-size:0.85rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--gold);margin-bottom:12px}
+.idea-textarea{
+  width:100%;min-height:100px;background:var(--bg);
+  border:1px solid var(--border);border-radius:6px;
+  padding:14px;color:var(--text);font-family:'Inter',sans-serif;
+  font-size:0.9rem;resize:vertical;outline:none;
+  transition:border-color 0.2s;line-height:1.6;
+}
+.idea-textarea:focus{border-color:var(--gold)}
+.idea-textarea::placeholder{color:var(--muted)}
+.idea-actions{display:flex;gap:10px;margin-top:12px;align-items:center}
+.idea-hint{font-size:0.74rem;color:var(--muted);margin-left:auto}
+
+/* ── VALIDATION RESULT ───────────────────────── */
+.validation-box{
+  border-radius:var(--radius);padding:18px;margin-top:14px;
+  border:1px solid;display:none;
+}
+.validation-box.validated{background:var(--green-dim);border-color:rgba(34,197,94,0.3)}
+.validation-box.rejected{background:var(--red-dim);border-color:rgba(239,68,68,0.3)}
+.validation-box.thinking{background:var(--blue-dim);border-color:rgba(65,105,225,0.3)}
+.validation-badge{font-family:'Oswald',sans-serif;font-size:0.78rem;font-weight:700;letter-spacing:0.10em;text-transform:uppercase;margin-bottom:8px}
+.validated .validation-badge{color:var(--green)}
+.rejected .validation-badge{color:var(--red)}
+.thinking .validation-badge{color:var(--blue)}
+.validation-text{font-size:0.86rem;line-height:1.65}
+.validation-metrics{display:flex;gap:16px;margin-top:12px;flex-wrap:wrap}
+.v-metric{background:rgba(255,255,255,0.04);border-radius:6px;padding:8px 12px}
+.v-metric-label{font-size:0.67rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted)}
+.v-metric-value{font-family:'JetBrains Mono',monospace;font-size:0.9rem;color:var(--text);margin-top:2px}
+
+/* ── PENDING APPROVALS ───────────────────────── */
+.approval-item{
+  background:var(--surface2);border:1px solid var(--gold-border);
+  border-radius:8px;padding:14px 16px;margin-bottom:10px;
+  display:flex;align-items:center;gap:14px;
+}
+.approval-icon{font-size:1.3rem}
+.approval-info{flex:1}
+.approval-title{font-size:0.87rem;font-weight:500;margin-bottom:3px}
+.approval-detail{font-size:0.75rem;color:var(--muted)}
+.approval-actions{display:flex;gap:8px}
+.btn-approve{background:var(--green-dim);color:var(--green);border:1px solid rgba(34,197,94,0.3);padding:6px 14px;border-radius:5px;cursor:pointer;font-size:0.78rem;font-weight:600;font-family:'Oswald',sans-serif;letter-spacing:0.06em;text-transform:uppercase;transition:all 0.18s}
+.btn-approve:hover{background:rgba(34,197,94,0.2)}
+.btn-reject{background:var(--red-dim);color:var(--red);border:1px solid rgba(239,68,68,0.3);padding:6px 14px;border-radius:5px;cursor:pointer;font-size:0.78rem;font-weight:600;font-family:'Oswald',sans-serif;letter-spacing:0.06em;text-transform:uppercase;transition:all 0.18s}
+.btn-reject:hover{background:rgba(239,68,68,0.2)}
+
+/* ── REVENUE ─────────────────────────────────── */
+.revenue-bar{
+  display:flex;height:8px;border-radius:4px;overflow:hidden;
+  background:var(--surface3);margin:14px 0 8px;gap:2px;
+}
+.rev-segment{border-radius:4px;transition:width 0.6s ease}
+.rev-legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:6px}
+.rev-legend-item{display:flex;align-items:center;gap:6px;font-size:0.74rem;color:var(--muted)}
+.rev-dot{width:8px;height:8px;border-radius:50%}
+
+/* ── TIPS ────────────────────────────────────── */
+.tip-card{
+  background:var(--gold-dim);border:1px solid var(--gold-border);
+  border-radius:8px;padding:16px;margin-bottom:10px;
+}
+.tip-tag{font-size:0.66rem;font-weight:700;letter-spacing:0.10em;text-transform:uppercase;color:var(--gold);margin-bottom:6px}
+.tip-text{font-size:0.86rem;line-height:1.65}
+
+/* ── INVESTMENT ──────────────────────────────── */
+.pool-display{
+  text-align:center;padding:24px 0 16px;
+}
+.pool-amount{font-family:'Oswald',sans-serif;font-size:3rem;font-weight:700;color:var(--gold);line-height:1}
+.pool-label{font-size:0.78rem;color:var(--muted);margin-top:6px}
+.investment-row{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:10px 0;border-top:1px solid var(--border);
+}
+.inv-name{font-size:0.84rem;font-weight:500}
+.inv-sub{font-size:0.72rem;color:var(--muted);margin-top:2px}
+.inv-val{font-family:'JetBrains Mono',monospace;font-size:0.88rem}
+.inv-val.up{color:var(--green)}
+.inv-val.down{color:var(--red)}
+.inv-badge{font-size:0.68rem;padding:2px 8px;border-radius:100px}
+.inv-badge.auto{background:var(--green-dim);color:var(--green)}
+.inv-badge.pending{background:var(--gold-dim);color:var(--gold)}
+
+/* ── TERMINAL ────────────────────────────────── */
+.terminal{
+  background:var(--bg);border:1px solid var(--border);border-radius:8px;
+  padding:16px;font-family:'JetBrains Mono',monospace;font-size:0.78rem;
+  max-height:200px;overflow-y:auto;line-height:1.7;
+}
+.log-line{display:flex;gap:10px}
+.log-time{color:var(--muted);flex-shrink:0}
+.log-agent{flex-shrink:0}
+.log-agent.research{color:#7C3AED}
+.log-agent.build{color:#0EA5E9}
+.log-agent.marketing{color:#EC4899}
+.log-agent.ops{color:#F59E0B}
+.log-agent.sales{color:var(--green)}
+.log-msg{color:var(--muted2)}
+
+/* ── MORNING BRIEF ───────────────────────────── */
+.brief-header{
+  background:linear-gradient(135deg,var(--surface2) 0%,var(--surface) 100%);
+  border:1px solid var(--gold-border);border-radius:var(--radius);
+  padding:24px 28px;margin-bottom:20px;
+  display:flex;align-items:center;gap:20px;
+}
+.brief-greeting{flex:1}
+.brief-greeting h2{font-family:'Oswald',sans-serif;font-size:1.6rem;font-weight:600;text-transform:uppercase}
+.brief-greeting h2 span{color:var(--gold)}
+.brief-greeting p{font-size:0.87rem;color:var(--muted);margin-top:6px}
+.brief-score{text-align:center}
+.brief-score-num{font-family:'Oswald',sans-serif;font-size:2.6rem;font-weight:700;color:var(--gold);line-height:1}
+.brief-score-label{font-size:0.68rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted)}
+
+/* ── PROGRESS RING ───────────────────────────── */
+.ring-wrap{position:relative;display:inline-flex;align-items:center;justify-content:center}
+.ring-text{position:absolute;text-align:center}
+.ring-pct{font-family:'Oswald',sans-serif;font-size:1.3rem;font-weight:700;color:var(--gold);line-height:1}
+.ring-sub{font-size:0.6rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em;margin-top:2px}
+
+/* ── SEPARATOR ───────────────────────────────── */
+.sep{height:1px;background:var(--border);margin:20px 0}
+
+/* ── EMPTY STATE ─────────────────────────────── */
+.empty{text-align:center;padding:40px 20px;color:var(--muted)}
+.empty-icon{font-size:2.5rem;margin-bottom:12px}
+.empty p{font-size:0.87rem}
+
+/* ── LOADING SPINNER ─────────────────────────── */
+.spinner{
+  width:18px;height:18px;border:2px solid var(--border);
+  border-top-color:var(--gold);border-radius:50%;
+  animation:spin 0.7s linear infinite;display:inline-block;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ── MOBILE TOGGLE ───────────────────────────── */
+.mob-toggle{
+  display:none;position:fixed;bottom:20px;right:20px;
+  z-index:100;background:var(--gold);color:#07071A;
+  width:48px;height:48px;border-radius:50%;border:none;
+  font-size:1.2rem;cursor:pointer;
+  box-shadow:0 4px 20px rgba(200,168,75,0.4);
+}
+
+/* ── SCROLLBAR ───────────────────────────────── */
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--surface3);border-radius:2px}
+
+/* ── RESPONSIVE ──────────────────────────────── */
+@media(max-width:900px){
+  .sidebar{transform:translateX(-100%)}
+  .sidebar.open{transform:translateX(0)}
+  .main{margin-left:0}
+  .grid-4{grid-template-columns:repeat(2,1fr)}
+  .grid-3{grid-template-columns:1fr}
+  .grid-2{grid-template-columns:1fr}
+  .mob-toggle{display:flex;align-items:center;justify-content:center}
+}
+@media(max-width:480px){
+  .grid-4{grid-template-columns:1fr}
+  .content{padding:16px}
+  .topbar{padding:12px 16px}
+}
+</style>
 </head>
 <body>
-  <div class="bg-grid"></div>
-  <header class="topbar">
-    <div>
-      <p class="kicker">ai-business-engine</p>
-      <h1>Command Center</h1>
+
+<!-- ── SIDEBAR ─────────────────────────────────────────── -->
+<div class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-text">Hercules <span>OS</span></div>
+    <div class="logo-sub">Command Centre</div>
+  </div>
+  <div class="sidebar-status">
+    <div class="pulse"></div>
+    <span>All Systems Active</span>
+  </div>
+  <nav class="nav">
+    <div class="nav-section">Overview</div>
+    <div class="nav-item active" onclick="goTo('brief',this)">
+      <span class="nav-icon">☀️</span> Morning Brief
     </div>
+    <div class="nav-item" onclick="goTo('ideas',this)">
+      <span class="nav-icon">💡</span> New Business Idea
+    </div>
+
+    <div class="nav-section">Operations</div>
+    <div class="nav-item" onclick="goTo('agents',this)">
+      <span class="nav-icon">🤖</span> Agent Orchestra
+    </div>
+    <div class="nav-item" onclick="goTo('approvals',this)">
+      <span class="nav-icon">✅</span> Approvals
+      <span class="nav-badge" id="approval-count">2</span>
+    </div>
+    <div class="nav-item" onclick="goTo('revenue',this)">
+      <span class="nav-icon">💰</span> Revenue
+    </div>
+
+    <div class="nav-section">Wealth</div>
+    <div class="nav-item" onclick="goTo('investment',this)">
+      <span class="nav-icon">📈</span> Investment Pool
+    </div>
+
+    <div class="nav-section">Life</div>
+    <div class="nav-item" onclick="goTo('garden',this)">
+      <span class="nav-icon">🌱</span> Garden Mode
+    </div>
+    <div class="nav-item" onclick="goTo('studio',this)">
+      <span class="nav-icon">🎸</span> Studio Mode
+    </div>
+
+    <div class="nav-section">System</div>
+    <div class="nav-item" onclick="goTo('setup',this)">
+      <span class="nav-icon">⚙️</span> Setup & Config
+    </div>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="time-display" id="clock">--:--:--</div>
+    <div class="date-display" id="datedisp">Perth, WA</div>
+  </div>
+</div>
+
+<!-- ── MAIN ────────────────────────────────────────────── -->
+<div class="main">
+  <div class="topbar">
+    <div class="topbar-title" id="page-title">☀️ Morning Brief</div>
     <div class="topbar-actions">
-      <button class="ghost">Refresh</button>
-      <button class="primary">Open Approvals</button>
+      <button class="btn-icon" onclick="refreshAll()" title="Refresh">🔄</button>
+      <button class="btn btn-gold btn-sm" onclick="goTo('ideas',document.querySelector('[onclick*=ideas]'))">+ New Idea</button>
     </div>
-  </header>
+  </div>
 
-  <main class="dashboard">
-    <section class="panel section-title">
-      <h2>Critical Ops</h2>
-      <p>Live command and risk posture</p>
-    </section>
+  <div class="content">
 
-    <section class="kpi-grid">
-      <article class="panel kpi urgent">
-        <h3>Pending Approvals</h3>
-        <p class="metric">12</p>
-        <p class="delta bad">+4 in last hour</p>
-      </article>
-      <article class="panel kpi">
-        <h3>Timed Out (24h)</h3>
-        <p class="metric">2</p>
-        <p class="delta warn">Escalation active</p>
-      </article>
-      <article class="panel kpi">
-        <h3>Workflow Success</h3>
-        <p class="metric">93.4%</p>
-        <p class="delta good">+1.2% vs yesterday</p>
-      </article>
-      <article class="panel kpi">
-        <h3>Open Incidents</h3>
-        <p class="metric">1</p>
-        <p class="delta warn">Flow 08 timeout branch</p>
-      </article>
-    </section>
-
-    <section class="panel section-title">
-      <h2>Build and Operate</h2>
-      <p>Ideas, portfolio, and Maestro command surface</p>
-    </section>
-
-    <section class="triple-grid">
-      <article class="panel idea-intake">
-        <h3>Idea Intake</h3>
-        <form id="ideaForm">
-          <label>
-            Title
-            <input name="title" placeholder="AI pre-order launch automations" required />
-          </label>
-          <label>
-            Business
-            <select name="businessId">
-              <option>LR Records</option>
-              <option>Studio Ops</option>
-              <option>Digital Products</option>
-            </select>
-          </label>
-          <label>
-            Outcome
-            <textarea name="outcome" rows="2" placeholder="Generate, test, and deploy funnel in 24h"></textarea>
-          </label>
-          <div class="form-row">
-            <label>
-              Priority
-              <select name="priority">
-                <option>High</option>
-                <option>Medium</option>
-                <option>Low</option>
-              </select>
-            </label>
-            <label>
-              Risk
-              <select name="risk">
-                <option>Medium</option>
-                <option>High</option>
-                <option>Low</option>
-              </select>
-            </label>
+    <!-- ══ MORNING BRIEF ═════════════════════════════════ -->
+    <div class="section active" id="sec-brief">
+      <div class="brief-header">
+        <div class="brief-greeting">
+          <h2>Good morning, <span>Brett</span> 🌿</h2>
+          <p id="brief-sub">Your AI empire worked through the night. Here's what happened.</p>
+        </div>
+        <div class="brief-score">
+          <div class="ring-wrap">
+            <svg width="80" height="80" viewBox="0 0 80 80">
+              <circle cx="40" cy="40" r="34" fill="none" stroke="#1F1F42" stroke-width="7"/>
+              <circle cx="40" cy="40" r="34" fill="none" stroke="#C8A84B" stroke-width="7"
+                stroke-dasharray="213.6" stroke-dashoffset="53" stroke-linecap="round"
+                transform="rotate(-90 40 40)"/>
+            </svg>
+            <div class="ring-text">
+              <div class="ring-pct">75%</div>
+              <div class="ring-sub">AUTO</div>
+            </div>
           </div>
-          <button type="submit" class="primary wide">Send to Agent Build Queue</button>
-        </form>
-      </article>
-
-      <article class="panel business-status">
-        <h3>All Businesses Status</h3>
-        <ul>
-          <li><strong>LR Records</strong><span class="pill ok">Healthy</span><em>Revenue +8.3%</em></li>
-          <li><strong>Studio Ops</strong><span class="pill warn">Watch</span><em>2 pending approvals</em></li>
-          <li><strong>Digital Products</strong><span class="pill bad">Incident</span><em>Escalation #e173</em></li>
-        </ul>
-        <div class="inline-actions">
-          <button class="ghost">Open Portfolio</button>
-          <button class="ghost">Run Digest</button>
+          <div class="brief-score-label">Autonomy Level</div>
         </div>
-      </article>
+      </div>
 
-      <article class="panel maestro">
-        <h3>Maestro Control</h3>
-        <p class="service-state">Service: <span class="pill ok">Online</span></p>
-        <dl>
-          <div><dt>Queue Depth</dt><dd>7</dd></div>
-          <div><dt>Failed Jobs</dt><dd>1</dd></div>
-          <div><dt>Active Campaigns</dt><dd>4</dd></div>
-          <div><dt>Last Sync</dt><dd>2m ago</dd></div>
-        </dl>
-        <div class="inline-actions">
-          <button class="ghost">Run Sync</button>
-          <button class="primary">Start Label Ops Routine</button>
+      <!-- KPI row -->
+      <div class="grid grid-4" style="margin-bottom:16px">
+        <div class="card stat-card">
+          <div class="card-header"><div class="card-title">Yesterday Revenue</div><div class="card-icon">💵</div></div>
+          <div class="stat-num"><span>$</span><span id="kpi-rev">0</span></div>
+          <div class="stat-label">Stripe + PayPal + Airwallex</div>
+          <div class="stat-change up" id="kpi-rev-chg">↑ Loading...</div>
         </div>
-      </article>
-    </section>
+        <div class="card stat-card">
+          <div class="card-header"><div class="card-title">Investment Pool</div><div class="card-icon">🏦</div></div>
+          <div class="stat-num"><span>$</span><span id="kpi-pool">0</span></div>
+          <div class="stat-label">20% auto-allocated</div>
+          <div class="stat-change up" id="kpi-pool-chg">↑ Loading...</div>
+        </div>
+        <div class="card stat-card">
+          <div class="card-header"><div class="card-title">Agent Tasks Done</div><div class="card-icon">🤖</div></div>
+          <div class="stat-num"><span id="kpi-tasks">0</span></div>
+          <div class="stat-label">Completed while you slept</div>
+          <div class="stat-change up" id="kpi-tasks-chg">↑ Loading...</div>
+        </div>
+        <div class="card stat-card">
+          <div class="card-header"><div class="card-title">Pending Approvals</div><div class="card-icon">⏳</div></div>
+          <div class="stat-num"><span id="kpi-approvals">2</span></div>
+          <div class="stat-label">Need your 1-tap yes</div>
+          <div class="stat-change" style="color:var(--gold)">→ Tap Approvals tab</div>
+        </div>
+      </div>
 
-    <section class="panel section-title">
-      <h2>Expansion and Intelligence</h2>
-      <p>Trading, repo intelligence, and execution impact</p>
-    </section>
+      <div class="grid grid-2">
+        <!-- Active agents summary -->
+        <div class="card">
+          <div class="card-header"><div class="card-title">🤖 Agent Activity (Last 24h)</div></div>
+          <div id="brief-agents">
+            <div class="agent-row">
+              <div class="agent-dot active"></div>
+              <div class="agent-info"><div class="agent-name">Marketing Agent</div><div class="agent-task">Published 3 SEO articles for Hercules Digital</div></div>
+              <div class="agent-meta"><div class="agent-time">02:14</div>ago</div>
+            </div>
+            <div class="agent-row">
+              <div class="agent-dot active"></div>
+              <div class="agent-info"><div class="agent-name">Sales Agent</div><div class="agent-task">Sent 47 personalised outreach emails</div></div>
+              <div class="agent-meta"><div class="agent-time">04:31</div>ago</div>
+            </div>
+            <div class="agent-row">
+              <div class="agent-dot running"></div>
+              <div class="agent-info"><div class="agent-name">Research Agent</div><div class="agent-task">Analysing new AI agency opportunity in Melbourne</div></div>
+              <div class="agent-meta"><div class="agent-time">Running</div>now</div>
+            </div>
+            <div class="agent-row">
+              <div class="agent-dot active"></div>
+              <div class="agent-info"><div class="agent-name">Ops Agent</div><div class="agent-task">All sites healthy. 0 errors. Uptime 100%</div></div>
+              <div class="agent-meta"><div class="agent-time">05:00</div>ago</div>
+            </div>
+          </div>
+        </div>
 
-    <section class="triple-grid lower">
-      <article class="panel trading">
-        <h3>Trading Hub</h3>
-        <p>Mode: <span class="pill neutral">Paper</span></p>
-        <p>Strategies: 6 | Alerts: 3 | PnL (sim): +2.1%</p>
-        <p class="mini-note">Target: Intellectia + Octobot + TradingView style section</p>
-        <button class="primary wide">Open Trading Section</button>
-      </article>
+        <!-- Tips today -->
+        <div class="card">
+          <div class="card-header"><div class="card-title">🌿 Today's Tips</div></div>
+          <div class="tip-card">
+            <div class="tip-tag">🌱 Garden — Perth, WA</div>
+            <div class="tip-text" id="brief-garden-tip">Loading garden tip...</div>
+          </div>
+          <div class="tip-card" style="background:var(--blue-dim);border-color:rgba(65,105,225,0.25)">
+            <div class="tip-tag" style="color:#818CF8">🎸 Studio</div>
+            <div class="tip-text" id="brief-studio-tip">Loading studio tip...</div>
+          </div>
+        </div>
+      </div>
+    </div>
 
-      <article class="panel">
-        <h3>Repo Intelligence</h3>
-        <p>Integrate: 27 | Watch: 62 | Discard: 11</p>
-        <p class="mini-note">Latest triage available and approval-gated</p>
-        <button class="ghost wide">Open Repo Triage Report</button>
-      </article>
+    <!-- ══ IDEA INTAKE ════════════════════════════════════ -->
+    <div class="section" id="sec-ideas">
+      <div class="idea-box">
+        <div class="idea-label">💡 Drop a Business Idea — AI Takes It From Here</div>
+        <textarea class="idea-textarea" id="ideaInput" placeholder="e.g. An AI-powered booking system for Perth trade businesses that automatically follows up missed calls with a text message and books the appointment...
 
-      <article class="panel">
-        <h3>Execution Impact</h3>
-        <p class="metric small">4h 35m saved today</p>
-        <p>Tasks completed: 38</p>
-        <p>Approval SLA avg: 6m 12s</p>
-        <button class="ghost wide">Open Audit Trail</button>
-      </article>
-    </section>
-  </main>
+Describe the idea, the problem it solves, or the customer you want to target. The more context the better."></textarea>
+        <div class="idea-actions">
+          <button class="btn btn-gold" onclick="validateIdea()">
+            <span id="validate-btn-text">⚡ Validate & Research</span>
+          </button>
+          <button class="btn btn-outline" onclick="clearIdea()">Clear</button>
+          <span class="idea-hint">AI will score market size, competition, and startup cost</span>
+        </div>
+        <div class="validation-box" id="validationBox">
+          <div class="validation-badge" id="v-badge">ANALYSING...</div>
+          <div class="validation-text" id="v-text"></div>
+          <div class="validation-metrics" id="v-metrics"></div>
+          <div style="margin-top:14px;display:flex;gap:10px" id="v-actions"></div>
+        </div>
+      </div>
 
-  <div class="toast" id="toast" aria-live="polite"></div>
-  <script src="./app.js"></script>
+      <div class="grid grid-2">
+        <div class="card">
+          <div class="card-header"><div class="card-title">📋 Active Business Ideas</div></div>
+          <div id="idea-list">
+            <div class="agent-row">
+              <div class="agent-dot active"></div>
+              <div class="agent-info"><div class="agent-name">Hercules Digital Agency</div><div class="agent-task">AI website + lead gen for local businesses</div></div>
+              <div class="agent-meta" style="color:var(--green)">LIVE</div>
+            </div>
+            <div class="agent-row">
+              <div class="agent-dot running"></div>
+              <div class="agent-info"><div class="agent-name">Maestro AI</div><div class="agent-task">AI music tool — pre-launch phase</div></div>
+              <div class="agent-meta" style="color:var(--gold)">BUILDING</div>
+            </div>
+            <div class="agent-row">
+              <div class="agent-dot active"></div>
+              <div class="agent-info"><div class="agent-name">The Bent Tree / LRRecords</div><div class="agent-task">Heavy metal label — LabelGrid + Bandcamp</div></div>
+              <div class="agent-meta" style="color:var(--green)">ACTIVE</div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">🔍 AI-Spotted Opportunities</div></div>
+          <div id="opportunities">
+            <div class="agent-row">
+              <div class="agent-dot running"></div>
+              <div class="agent-info"><div class="agent-name">AI Chatbot for Tradies (Perth)</div><div class="agent-task">High demand, low competition locally — researching</div></div>
+              <div class="agent-meta" style="color:var(--gold)">NEW</div>
+            </div>
+            <div class="agent-row">
+              <div class="agent-dot idle"></div>
+              <div class="agent-info"><div class="agent-name">Music Production Templates (Gumroad)</div><div class="agent-task">Passive — drum templates, mixing presets</div></div>
+              <div class="agent-meta" style="color:var(--muted)">QUEUED</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ AGENTS ═════════════════════════════════════════ -->
+    <div class="section" id="sec-agents">
+      <div class="grid grid-2" style="margin-bottom:16px">
+        <div class="card card-gold">
+          <div class="card-header"><div class="card-title">🔬 Research Agent</div><div style="color:var(--gold);font-size:0.72rem;font-weight:600">RUNNING</div></div>
+          <div class="agent-task" style="font-size:0.84rem;margin-bottom:14px">Analysing Perth tradie chatbot market — ETA 12 min</div>
+          <div style="background:var(--bg);border-radius:6px;height:6px;overflow:hidden">
+            <div style="background:var(--gold);height:100%;width:68%;border-radius:6px;transition:width 0.5s"></div>
+          </div>
+          <div style="font-size:0.72rem;color:var(--muted);margin-top:6px">68% complete</div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">📢 Marketing Agent</div><div style="color:var(--green);font-size:0.72rem;font-weight:600">IDLE</div></div>
+          <div class="agent-task" style="font-size:0.84rem;margin-bottom:10px">Next run: 09:00 AWST — weekly content batch</div>
+          <div class="agent-row" style="padding:6px 0;border:none">
+            <div class="agent-info"><div class="agent-task">Last: 3 SEO articles published to Hercules Digital</div></div>
+          </div>
+          <div class="agent-row" style="padding:6px 0;border:none">
+            <div class="agent-info"><div class="agent-task">Scheduled: Instagram + LinkedIn posts (Mon-Fri)</div></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">📧 Sales Agent</div><div style="color:var(--green);font-size:0.72rem;font-weight:600">ACTIVE</div></div>
+          <div class="agent-row" style="padding:6px 0;border:none">
+            <div class="agent-info"><div class="agent-name">Outreach Campaign A</div><div class="agent-task">Perth dentists — 47 sent, 3 replies, 1 booked call</div></div>
+          </div>
+          <div class="agent-row" style="padding:6px 0;border:none">
+            <div class="agent-info"><div class="agent-name">Follow-up Sequence</div><div class="agent-task">Day 3 of 7 — 12 prospects in sequence</div></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">🛡️ Ops Agent</div><div style="color:var(--green);font-size:0.72rem;font-weight:600">ALL CLEAR</div></div>
+          <div class="agent-row" style="padding:6px 0;border:none">
+            <div class="agent-info"><div class="agent-name">herculesdigital.com.au</div><div class="agent-task">✅ Online — response 180ms</div></div>
+          </div>
+          <div class="agent-row" style="padding:6px 0;border:none">
+            <div class="agent-info"><div class="agent-name">lrrecords.com.au</div><div class="agent-task">✅ Online — response 220ms</div></div>
+          </div>
+          <div class="agent-row" style="padding:6px 0;border:none">
+            <div class="agent-info"><div class="agent-name">n8n local</div><div class="agent-task">✅ Running — 4 workflows active</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Activity log -->
+      <div class="card">
+        <div class="card-header"><div class="card-title">📟 Live Agent Log</div><button class="btn btn-outline btn-sm" onclick="clearLog()">Clear</button></div>
+        <div class="terminal" id="agentLog">
+          <div class="log-line"><span class="log-time">07:02</span><span class="log-agent research">[RESEARCH]</span><span class="log-msg">Started market analysis: Perth tradie AI chatbot</span></div>
+          <div class="log-line"><span class="log-time">06:51</span><span class="log-agent marketing">[MARKETING]</span><span class="log-msg">Published article: "5 Reasons Perth Dentists Need AI Websites" — 847 words</span></div>
+          <div class="log-line"><span class="log-time">06:30</span><span class="log-agent sales">[SALES]</span><span class="log-msg">Outreach batch sent: 47 emails to Perth dental practices</span></div>
+          <div class="log-line"><span class="log-time">05:15</span><span class="log-agent ops">[OPS]</span><span class="log-msg">Health check passed: all 2 sites online, n8n running</span></div>
+          <div class="log-line"><span class="log-time">04:44</span><span class="log-agent sales">[SALES]</span><span class="log-msg">Reply detected from Dr. Sarah Chen — booking link sent</span></div>
+          <div class="log-line"><span class="log-time">02:14</span><span class="log-agent marketing">[MARKETING]</span><span class="log-msg">Published article: "AI vs Traditional Agencies — Perth 2026" — 1,204 words</span></div>
+          <div class="log-line"><span class="log-time">00:00</span><span class="log-agent ops">[OPS]</span><span class="log-msg">Daily reset complete — agents ready for new day</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ APPROVALS ══════════════════════════════════════ -->
+    <div class="section" id="sec-approvals">
+      <div style="margin-bottom:18px">
+        <p style="font-size:0.87rem;color:var(--muted)">These are the only things that need your attention. Tap Approve or Reject — then go back to the garden. 🌿</p>
+      </div>
+      <div id="approval-list">
+        <div class="approval-item" id="appr-1">
+          <div class="approval-icon">💸</div>
+          <div class="approval-info">
+            <div class="approval-title">Transfer $119.40 to Investment Pool</div>
+            <div class="approval-detail">20% of last week's Hercules Digital revenue ($597) — auto-calculated</div>
+          </div>
+          <div class="approval-actions">
+            <button class="btn-approve" onclick="approve('appr-1','Transfer to investment pool')">✓ YES</button>
+            <button class="btn-reject" onclick="reject('appr-1')">✗ NO</button>
+          </div>
+        </div>
+        <div class="approval-item" id="appr-2">
+          <div class="approval-icon">📧</div>
+          <div class="approval-info">
+            <div class="approval-title">Launch Outreach Campaign: Perth Gyms</div>
+            <div class="approval-detail">Research Agent validated this niche — 340 gyms in Perth metro, estimated 5-10% response rate</div>
+          </div>
+          <div class="approval-actions">
+            <button class="btn-approve" onclick="approve('appr-2','Launch Perth gyms outreach')">✓ YES</button>
+            <button class="btn-reject" onclick="reject('appr-2')">✗ NO</button>
+          </div>
+        </div>
+      </div>
+      <div class="empty" id="approvals-empty" style="display:none">
+        <div class="empty-icon">✅</div>
+        <p>All clear! No pending approvals.<br>Go enjoy the garden.</p>
+      </div>
+    </div>
+
+    <!-- ══ REVENUE ════════════════════════════════════════ -->
+    <div class="section" id="sec-revenue">
+      <div class="grid grid-4" style="margin-bottom:16px">
+        <div class="card stat-card card-gold">
+          <div class="card-header"><div class="card-title">Total MRR</div><div class="card-icon">🏆</div></div>
+          <div class="stat-num"><span>$</span><span id="rev-mrr">597</span></div>
+          <div class="stat-label">Monthly recurring</div>
+          <div class="stat-change up">↑ 1 active retainer</div>
+        </div>
+        <div class="card stat-card">
+          <div class="card-header"><div class="card-title">Stripe</div><div class="card-icon">💳</div></div>
+          <div class="stat-num"><span>$</span><span>597</span></div>
+          <div class="stat-label">This month</div>
+          <div class="stat-change up">↑ 1 new client</div>
+        </div>
+        <div class="card stat-card">
+          <div class="card-header"><div class="card-title">PayPal</div><div class="card-icon">🔵</div></div>
+          <div class="stat-num"><span>$</span><span>0</span></div>
+          <div class="stat-label">This month</div>
+          <div class="stat-change" style="color:var(--muted)">— No transactions</div>
+        </div>
+        <div class="card stat-card">
+          <div class="card-header"><div class="card-title">Airwallex</div><div class="card-icon">✈️</div></div>
+          <div class="stat-num"><span>$</span><span>0</span></div>
+          <div class="stat-label">This month</div>
+          <div class="stat-change" style="color:var(--muted)">— No transactions</div>
+        </div>
+      </div>
+
+      <div class="grid grid-2">
+        <div class="card">
+          <div class="card-header"><div class="card-title">Revenue by Business</div></div>
+          <div class="revenue-bar">
+            <div class="rev-segment" style="width:80%;background:var(--gold)"></div>
+            <div class="rev-segment" style="width:12%;background:var(--blue)"></div>
+            <div class="rev-segment" style="width:8%;background:#22C55E"></div>
+          </div>
+          <div class="rev-legend">
+            <div class="rev-legend-item"><div class="rev-dot" style="background:var(--gold)"></div>Hercules Digital 80%</div>
+            <div class="rev-legend-item"><div class="rev-dot" style="background:var(--blue)"></div>LRRecords 12%</div>
+            <div class="rev-legend-item"><div class="rev-dot" style="background:#22C55E"></div>Other 8%</div>
+          </div>
+          <div class="sep"></div>
+          <div class="investment-row">
+            <div><div class="inv-name">To Bank Account (80%)</div><div class="inv-sub">Auto-transfer on 1st of month</div></div>
+            <div class="inv-val up">$477.60</div>
+          </div>
+          <div class="investment-row">
+            <div><div class="inv-name">To Investment Pool (20%)</div><div class="inv-sub">Awaiting your approval</div></div>
+            <div class="inv-val" style="color:var(--gold)">$119.40</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><div class="card-title">Goal Tracker — Road to $10k MRR</div></div>
+          <div class="pool-display" style="padding:16px 0 10px">
+            <div class="pool-amount">$597</div>
+            <div class="pool-label">of $10,000/mo target</div>
+          </div>
+          <div style="background:var(--surface3);border-radius:4px;height:8px;overflow:hidden;margin:12px 0">
+            <div style="background:linear-gradient(90deg,var(--gold),var(--gold-lt));height:100%;width:5.97%;border-radius:4px;transition:width 1s ease"></div>
+          </div>
+          <div style="font-size:0.78rem;color:var(--muted)">5.97% — Need 17 retainer clients @ $597/mo</div>
+          <div class="sep"></div>
+          <div class="investment-row">
+            <div><div class="inv-name">Next Milestone</div></div>
+            <div class="inv-val" style="color:var(--gold)">$2,985 (5 clients)</div>
+          </div>
+          <div class="investment-row">
+            <div><div class="inv-name">Current Pipeline</div></div>
+            <div class="inv-val up">3 hot leads</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ INVESTMENT ═════════════════════════════════════ -->
+    <div class="section" id="sec-investment">
+      <div class="grid grid-2" style="margin-bottom:16px">
+        <div class="card card-gold">
+          <div class="card-header"><div class="card-title">💰 Total Investment Pool</div></div>
+          <div class="pool-display">
+            <div class="pool-amount">$119.40</div>
+            <div class="pool-label">accumulated (20% of revenue)</div>
+          </div>
+          <div class="sep"></div>
+          <div class="investment-row">
+            <div><div class="inv-name">Available to Deploy</div></div>
+            <div class="inv-val up">$119.40</div>
+          </div>
+          <div class="investment-row">
+            <div><div class="inv-name">Total Deployed</div></div>
+            <div class="inv-val" style="color:var(--muted)">$0.00</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">📊 Deployed Positions</div></div>
+          <div class="empty">
+            <div class="empty-icon">🌱</div>
+            <p>No investments yet.<br>Pool grows as revenue comes in.<br>First deployment at $500 threshold.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><div class="card-title">🔌 Connected Trading Accounts</div></div>
+        <div class="grid grid-3" style="margin-top:4px">
+          <div class="investment-row" style="padding:8px 0">
+            <div><div class="inv-name">CommSec</div><div class="inv-sub">ASX stocks — ASIC regulated</div></div>
+            <div><span class="inv-badge auto">CONNECTED</span></div>
+          </div>
+          <div class="investment-row" style="padding:8px 0">
+            <div><div class="inv-name">Pepperstone</div><div class="inv-sub">Forex + CFDs — ASIC regulated</div></div>
+            <div><span class="inv-badge auto">CONNECTED</span></div>
+          </div>
+          <div class="investment-row" style="padding:8px 0">
+            <div><div class="inv-name">Binance / KuCoin</div><div class="inv-sub">Crypto — manual approval required</div></div>
+            <div><span class="inv-badge pending">MANUAL</span></div>
+          </div>
+        </div>
+        <div class="tip-card" style="margin-top:14px">
+          <div class="tip-tag">⚠️ Safety Rule</div>
+          <div class="tip-text">All investment actions require your 1-tap Telegram approval. The system never moves money without your explicit YES. Paper trading mode is active until you lift it.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ GARDEN MODE ════════════════════════════════════ -->
+    <div class="section" id="sec-garden">
+      <div class="brief-header" style="background:linear-gradient(135deg,rgba(34,197,94,0.08),var(--surface));">
+        <div class="brief-greeting">
+          <h2>🌿 Garden Mode — <span>Perth WA</span></h2>
+          <p>Your AI tracks Perth's seasons, weather patterns, and gives you planting and care tips for your zone.</p>
+        </div>
+      </div>
+      <div class="grid grid-2">
+        <div class="card">
+          <div class="card-header"><div class="card-title">📅 Today's Garden Tasks</div></div>
+          <div id="garden-tips">
+            <div class="tip-card">
+              <div class="tip-tag">🌱 Planting Window — July</div>
+              <div class="tip-text">Winter in Perth is prime time for: broad beans, peas, broccoli, cauliflower, kale, silverbeet, carrots, and beetroot. Soil temps are ideal at 10–16°C.</div>
+            </div>
+            <div class="tip-card">
+              <div class="tip-tag">💧 Watering</div>
+              <div class="tip-text">Winter rains usually sufficient. Check soil moisture before any watering — overwatering in winter is the #1 mistake in Perth gardens.</div>
+            </div>
+            <div class="tip-card">
+              <div class="tip-tag">🐛 Pest Watch</div>
+              <div class="tip-text">Watch for aphids on brassicas in winter. A strong spray of water or diluted neem oil solution handles most infestations without chemicals.</div>
+            </div>
+            <div class="tip-card">
+              <div class="tip-tag">☀️ Harvest Ready</div>
+              <div class="tip-text">If you planted leafy greens in April–May, check for harvest-ready silverbeet and spinach — outer leaves first, let the plant keep producing.</div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">🗓️ Perth Seasonal Calendar</div></div>
+          <div id="seasonal-calendar">
+            <div class="investment-row"><div><div class="inv-name">July–August</div><div class="inv-sub">Plant winter veg, prune roses, sow seeds indoors</div></div><div><span class="inv-badge auto">NOW</span></div></div>
+            <div class="investment-row"><div><div class="inv-name">September</div><div class="inv-sub">Spring prep — amend soil, plant tomato seedlings late</div></div><div><span class="inv-badge pending">NEXT</span></div></div>
+            <div class="investment-row"><div><div class="inv-name">Oct–Nov</div><div class="inv-sub">Summer crops in: tomatoes, zucchini, basil, capsicum</div></div><div><span class="inv-badge" style="background:var(--surface3);color:var(--muted)">FUTURE</span></div></div>
+            <div class="investment-row"><div><div class="inv-name">Dec–Feb</div><div class="inv-sub">Heat management — mulch heavily, water deep & infrequently</div></div><div><span class="inv-badge" style="background:var(--surface3);color:var(--muted)">FUTURE</span></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ STUDIO MODE ════════════════════════════════════ -->
+    <div class="section" id="sec-studio">
+      <div class="brief-header" style="background:linear-gradient(135deg,rgba(65,105,225,0.08),var(--surface))">
+        <div class="brief-greeting">
+          <h2>🎸 Studio Mode — <span>LRRecords</span></h2>
+          <p>Production tips, mix references, and AI-generated creative prompts for your sessions.</p>
+        </div>
+      </div>
+      <div class="grid grid-2">
+        <div class="card">
+          <div class="card-header"><div class="card-title">🎛️ Today's Production Tips</div></div>
+          <div id="studio-tips">
+            <div class="tip-card" style="background:var(--blue-dim);border-color:rgba(65,105,225,0.25)">
+              <div class="tip-tag" style="color:#818CF8">🥁 Heavy Metal Drums</div>
+              <div class="tip-text">For the Bent Tree sound: use parallel compression on drum bus (NY compression style). Blend 60–70% compressed signal. Adds punch without over-squashing the transients.</div>
+            </div>
+            <div class="tip-card" style="background:var(--blue-dim);border-color:rgba(65,105,225,0.25)">
+              <div class="tip-tag" style="color:#818CF8">🎸 Guitar Tones</div>
+              <div class="tip-text">Double-track rhythm guitars and hard-pan L/R at 90–100%. Use high-pass filter at 80–100Hz to clean up low-end mud, especially important in metal mixes.</div>
+            </div>
+            <div class="tip-card" style="background:var(--blue-dim);border-color:rgba(65,105,225,0.25)">
+              <div class="tip-tag" style="color:#818CF8">🎵 Songwriting Prompt</div>
+              <div class="tip-text">Try writing a riff in drop C around a 5/4 time signature — then drop back to 4/4 on the chorus for maximum impact. Contrast = tension and release.</div>
+            </div>
+            <div class="tip-card" style="background:var(--blue-dim);border-color:rgba(65,105,225,0.25)">
+              <div class="tip-tag" style="color:#818CF8">🔊 Mastering Ref</div>
+              <div class="tip-text">For metal releases, target -8 to -6 LUFS integrated for streaming. Use a clipper before the limiter to control peak transients without over-compression.</div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">📀 Label Pipeline — LRRecords</div></div>
+          <div class="investment-row"><div><div class="inv-name">The Bent Tree</div><div class="inv-sub">Heavy metal sub-label — LabelGrid distributed</div></div><div><span class="inv-badge auto">ACTIVE</span></div></div>
+          <div class="investment-row"><div><div class="inv-name">Little Rascal Records</div><div class="inv-sub">Parent label — Bandcamp storefront</div></div><div><span class="inv-badge auto">ACTIVE</span></div></div>
+          <div class="investment-row"><div><div class="inv-name">Maestro AI</div><div class="inv-sub">AI music tool — GitHub pre-launch</div></div><div><span class="inv-badge pending">PRE-LAUNCH</span></div></div>
+          <div class="sep"></div>
+          <div class="card-header"><div class="card-title">📣 Marketing Agent — Music</div></div>
+          <div class="agent-task" style="font-size:0.84rem">Next actions the Marketing Agent can run for your labels:</div>
+          <div style="margin-top:12px;display:flex;flex-direction:column;gap:8px">
+            <button class="btn btn-outline btn-sm" onclick="queueTask('Write 5 social posts for The Bent Tree latest release')">📱 Queue: Social posts for The Bent Tree</button>
+            <button class="btn btn-outline btn-sm" onclick="queueTask('Research Bandcamp promotion strategies for metal labels 2026')">🔍 Queue: Research Bandcamp promo strategies</button>
+            <button class="btn btn-outline btn-sm" onclick="queueTask('Draft Maestro AI product launch email sequence')">📧 Queue: Maestro AI launch email sequence</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ SETUP ══════════════════════════════════════════ -->
+    <div class="section" id="sec-setup">
+      <div class="card card-gold" style="margin-bottom:16px">
+        <div class="card-header"><div class="card-title">⚙️ Backend Connection</div></div>
+        <div style="font-size:0.86rem;margin-bottom:14px">The dashboard connects to the <code style="background:var(--bg);padding:2px 6px;border-radius:4px;font-family:'JetBrains Mono',monospace;font-size:0.82rem">hercules_os.py</code> FastAPI backend on Railway. Your Anthropic key lives on the server — paste the <b>access token</b> (HERCULES_TOKEN) here, never the sk-ant key.</div>
+        <div class="grid grid-2">
+          <div>
+            <div style="font-size:0.72rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted);margin-bottom:6px">API Endpoint</div>
+            <input type="text" id="api-url" value="https://hercules-os-production.up.railway.app" style="width:100%;background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:9px 12px;color:var(--text);font-family:'JetBrains Mono',monospace;font-size:0.84rem;outline:none">
+          </div>
+          <div>
+            <div style="font-size:0.72rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted);margin-bottom:6px">Access Token (HERCULES_TOKEN)</div>
+            <input type="password" id="api-key" placeholder="paste HERCULES_TOKEN" style="width:100%;background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:9px 12px;color:var(--text);font-family:'JetBrains Mono',monospace;font-size:0.84rem;outline:none">
+          </div>
+        </div>
+        <div style="margin-top:12px;display:flex;gap:10px">
+          <button class="btn btn-gold btn-sm" onclick="saveConfig()">Save Config</button>
+          <button class="btn btn-outline btn-sm" onclick="testConnection()">Test Connection</button>
+          <span id="conn-status" style="font-size:0.8rem;color:var(--muted);align-self:center"></span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><div class="card-title">📋 Quick Setup Checklist</div></div>
+        <div id="checklist" style="display:flex;flex-direction:column;gap:10px;margin-top:4px">
+          <div class="investment-row" style="padding:8px 0">
+            <div><div class="inv-name">1. Hercules OS backend live on Railway</div><div class="inv-sub"><code style="font-family:'JetBrains Mono',monospace;font-size:0.78rem">hercules-os-production.up.railway.app</code> — set ANTHROPIC_API_KEY, HERCULES_TOKEN, HMAC_SECRET</div></div>
+            <div id="chk-1" style="color:var(--muted);font-size:0.8rem">⬜ Pending</div>
+          </div>
+          <div class="investment-row" style="padding:8px 0">
+            <div><div class="inv-name">2. Create Telegram Bot via @BotFather</div><div class="inv-sub">Get bot token → paste into hercules_os/.env</div></div>
+            <div id="chk-2" style="color:var(--muted);font-size:0.8rem">⬜ Pending</div>
+          </div>
+          <div class="investment-row" style="padding:8px 0">
+            <div><div class="inv-name">3. Import n8n workflows</div><div class="inv-sub">Open n8n → Import JSON from /workflows/ folder</div></div>
+            <div id="chk-3" style="color:var(--muted);font-size:0.8rem">⬜ Pending</div>
+          </div>
+          <div class="investment-row" style="padding:8px 0">
+            <div><div class="inv-name">4. Add Stripe secret key to .env</div><div class="inv-sub">Stripe Dashboard → API Keys → Secret Key</div></div>
+            <div id="chk-4" style="color:var(--muted);font-size:0.8rem">⬜ Pending</div>
+          </div>
+          <div class="investment-row" style="padding:8px 0">
+            <div><div class="inv-name">5. Deploy dashboard to Vercel</div><div class="inv-sub">Drag /hercules-os/ folder to vercel.com → done</div></div>
+            <div id="chk-5" style="color:var(--muted);font-size:0.8rem">⬜ Pending</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+
+<button class="mob-toggle" onclick="toggleSidebar()">☰</button>
+
+<script>
+// ── CONFIG ──────────────────────────────────────────────────
+const DEFAULT_API = 'https://hercules-os-production.up.railway.app';
+function lsGet(k) { try { return localStorage.getItem(k); } catch { return null; } }
+function lsSet(k, v) { try { localStorage.setItem(k, v); } catch {} }
+// Old builds stored the raw Anthropic key in the browser — wipe it.
+try { localStorage.removeItem('hrc_api_key'); } catch {}
+let savedUrl = lsGet('hrc_api_url');
+if (!savedUrl || savedUrl.includes('localhost:8000')) savedUrl = DEFAULT_API;
+let CONFIG = {
+  apiUrl: savedUrl,
+  apiKey: lsGet('hrc_token') || ''   // HERCULES_TOKEN, not an Anthropic key
+};
+function apiHeaders() {
+  return { 'Content-Type': 'application/json', 'X-Hercules-Token': CONFIG.apiKey };
+}
+document.getElementById('api-url').value = CONFIG.apiUrl;
+document.getElementById('api-key').value = CONFIG.apiKey;
+
+// ── CLOCK ───────────────────────────────────────────────────
+function updateClock() {
+  const now = new Date();
+  const opts = { timeZone: 'Australia/Perth', hour12: false };
+  const time = now.toLocaleTimeString('en-AU', { ...opts, hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  const date = now.toLocaleDateString('en-AU', { ...opts, weekday: 'short', day: 'numeric', month: 'short' });
+  document.getElementById('clock').textContent = time;
+  document.getElementById('datedisp').textContent = 'Perth, WA · ' + date;
+}
+updateClock();
+setInterval(updateClock, 1000);
+
+// ── NAV ─────────────────────────────────────────────────────
+const PAGES = {
+  brief:      { title: '☀️ Morning Brief',       id: 'sec-brief' },
+  ideas:      { title: '💡 New Business Idea',    id: 'sec-ideas' },
+  agents:     { title: '🤖 Agent Orchestra',      id: 'sec-agents' },
+  approvals:  { title: '✅ Pending Approvals',    id: 'sec-approvals' },
+  revenue:    { title: '💰 Revenue Dashboard',    id: 'sec-revenue' },
+  investment: { title: '📈 Investment Pool',      id: 'sec-investment' },
+  garden:     { title: '🌱 Garden Mode',          id: 'sec-garden' },
+  studio:     { title: '🎸 Studio Mode',          id: 'sec-studio' },
+  setup:      { title: '⚙️ Setup & Config',       id: 'sec-setup' }
+};
+
+function goTo(page, el) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const p = PAGES[page];
+  document.getElementById(p.id).classList.add('active');
+  document.getElementById('page-title').textContent = p.title;
+  if (el) el.classList.add('active');
+  if (window.innerWidth <= 900) document.getElementById('sidebar').classList.remove('open');
+}
+
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+}
+
+// ── IDEA VALIDATION ─────────────────────────────────────────
+async function validateIdea() {
+  const idea = document.getElementById('ideaInput').value.trim();
+  if (!idea) return;
+  const box = document.getElementById('validationBox');
+  const badge = document.getElementById('v-badge');
+  const text = document.getElementById('v-text');
+  const metrics = document.getElementById('v-metrics');
+  const actions = document.getElementById('v-actions');
+
+  box.className = 'validation-box thinking';
+  box.style.display = 'block';
+  badge.textContent = '🔍 ANALYSING...';
+  text.textContent = 'Research agent is evaluating your idea across market size, competition, legal requirements, startup costs, and profit potential...';
+  metrics.innerHTML = '<div class="spinner"></div>';
+  actions.innerHTML = '';
+  document.getElementById('validate-btn-text').innerHTML = '<span class="spinner"></span> Researching...';
+
+  if (CONFIG.apiKey) {
+    // Real validation via Hercules OS backend (Anthropic key stays server-side)
+    try {
+      const resp = await fetch(CONFIG.apiUrl + '/api/validate-idea', {
+        method: 'POST',
+        headers: apiHeaders(),
+        body: JSON.stringify({ idea }),
+        signal: AbortSignal.timeout(60000)
+      });
+      if (!resp.ok) throw new Error((await resp.json().catch(() => ({}))).detail || ('HTTP ' + resp.status));
+      showValidationResult(await resp.json());
+      addLog('research', 'Idea validated via Claude: ' + idea.slice(0, 60));
+    } catch (e) {
+      addLog('ops', 'Validation failed (' + e.message + ') — showing demo result');
+      showDemoResult(idea);
+    }
+  } else {
+    // Demo mode
+    await new Promise(r => setTimeout(r, 2000));
+    showDemoResult(idea);
+  }
+  document.getElementById('validate-btn-text').textContent = '⚡ Validate & Research';
+}
+
+function showValidationResult(r) {
+  const box = document.getElementById('validationBox');
+  const isGood = r.verdict === 'VALIDATED';
+  box.className = 'validation-box ' + (isGood ? 'validated' : r.verdict === 'NEEDS_TWEAK' ? 'thinking' : 'rejected');
+  document.getElementById('v-badge').textContent = (isGood ? '✅ ' : r.verdict === 'NEEDS_TWEAK' ? '⚡ ' : '❌ ') + r.verdict.replace('_', ' ');
+  document.getElementById('v-text').textContent = r.summary;
+  document.getElementById('v-metrics').innerHTML = `
+    <div class="v-metric"><div class="v-metric-label">Market Size</div><div class="v-metric-value">${r.market_size}</div></div>
+    <div class="v-metric"><div class="v-metric-label">Competition</div><div class="v-metric-value">${r.competition}</div></div>
+    <div class="v-metric"><div class="v-metric-label">Startup Cost</div><div class="v-metric-value">${r.startup_cost}</div></div>
+    <div class="v-metric"><div class="v-metric-label">Monthly Potential</div><div class="v-metric-value">${r.monthly_potential}</div></div>
+    <div class="v-metric"><div class="v-metric-label">Time to Revenue</div><div class="v-metric-value">${r.time_to_revenue}</div></div>
+  `;
+  document.getElementById('v-actions').innerHTML = isGood
+    ? `<button class="btn btn-gold btn-sm" onclick="deployIdea()">🚀 Deploy This Idea</button><div style="font-size:0.78rem;color:var(--muted);align-self:center">Next: ${r.next_action}</div>`
+    : `<div style="font-size:0.84rem;color:var(--muted)">Next step: ${r.next_action}</div>`;
+}
+
+function showDemoResult(idea) {
+  showValidationResult({
+    verdict: 'VALIDATED',
+    summary: 'This idea has strong market fit for Perth\'s local business ecosystem. Low competition in this specific niche and the setup cost is well within your bootstrap range. The AI agents can handle lead gen and outreach from day one.',
+    market_size: '$480M AU market',
+    competition: 'Low-Medium',
+    startup_cost: '$200-800',
+    monthly_potential: '$2,000-6,000/mo',
+    time_to_revenue: '2-3 weeks',
+    next_action: 'Add your HERCULES_TOKEN in Setup to get real AI validation'
+  });
+}
+
+function clearIdea() {
+  document.getElementById('ideaInput').value = '';
+  document.getElementById('validationBox').style.display = 'none';
+}
+
+function deployIdea() {
+  addLog('ops', 'New idea queued for deployment — agents notified');
+  alert('✅ Idea queued! The Build Agent will scaffold this project. Check Agent Orchestra for progress.');
+}
+
+function queueTask(task) {
+  addLog('marketing', 'Task queued: ' + task);
+  alert('✅ Task queued for Marketing Agent:\n\n' + task + '\n\nCheck Agent Orchestra for progress.');
+}
+
+// ── APPROVALS ───────────────────────────────────────────────
+let approvalCount = 2;
+
+function approve(id, title) {
+  document.getElementById(id).style.opacity = '0.4';
+  document.getElementById(id).style.pointerEvents = 'none';
+  document.getElementById(id).querySelector('.approval-title').textContent = '✅ Approved: ' + title;
+  document.getElementById(id).querySelector('.approval-actions').innerHTML = '<span style="color:var(--green);font-size:0.8rem;font-weight:600">APPROVED</span>';
+  approvalCount = Math.max(0, approvalCount - 1);
+  document.getElementById('approval-count').textContent = approvalCount;
+  if (approvalCount === 0) {
+    document.getElementById('approval-count').style.display = 'none';
+    document.getElementById('approvals-empty').style.display = 'block';
+  }
+  addLog('ops', 'Approval confirmed: ' + title);
+}
+
+function reject(id) {
+  const el = document.getElementById(id);
+  el.style.opacity = '0.3';
+  el.style.pointerEvents = 'none';
+  el.querySelector('.approval-actions').innerHTML = '<span style="color:var(--red);font-size:0.8rem;font-weight:600">REJECTED</span>';
+  approvalCount = Math.max(0, approvalCount - 1);
+  document.getElementById('approval-count').textContent = approvalCount;
+  if (approvalCount === 0) document.getElementById('approval-count').style.display = 'none';
+}
+
+// ── AGENT LOG ───────────────────────────────────────────────
+function addLog(type, msg) {
+  const log = document.getElementById('agentLog');
+  const now = new Date().toLocaleTimeString('en-AU', { timeZone: 'Australia/Perth', hour: '2-digit', minute: '2-digit', hour12: false });
+  const div = document.createElement('div');
+  div.className = 'log-line';
+  div.innerHTML = `<span class="log-time">${now}</span><span class="log-agent ${type}">[${type.toUpperCase()}]</span><span class="log-msg">${msg}</span>`;
+  log.insertBefore(div, log.firstChild);
+}
+
+function clearLog() {
+  document.getElementById('agentLog').innerHTML = '<div class="log-line"><span class="log-time">--:--</span><span class="log-agent ops">[OPS]</span><span class="log-msg">Log cleared</span></div>';
+}
+
+// ── CONFIG ──────────────────────────────────────────────────
+function saveConfig() {
+  CONFIG.apiUrl = document.getElementById('api-url').value.trim();
+  CONFIG.apiKey = document.getElementById('api-key').value.trim();
+  lsSet('hrc_api_url', CONFIG.apiUrl);
+  lsSet('hrc_token', CONFIG.apiKey);
+  testConnection();
+  document.getElementById('conn-status').textContent = '✅ Saved';
+  setTimeout(() => { document.getElementById('conn-status').textContent = ''; }, 2000);
+}
+
+async function testConnection() {
+  document.getElementById('conn-status').textContent = '🔄 Testing...';
+  try {
+    const r = await fetch(CONFIG.apiUrl + '/health', { signal: AbortSignal.timeout(8000) });
+    if (r.ok) {
+      const h = await r.json().catch(() => ({}));
+      const i = h.integrations || {};
+      const missing = Object.entries({ anthropic: 'ANTHROPIC_API_KEY', auth: 'HERCULES_TOKEN', signed_links: 'HMAC_SECRET', ntfy: 'NTFY_TOPIC' })
+        .filter(([k]) => !i[k]).map(([, v]) => v);
+      document.getElementById('conn-status').textContent = missing.length
+        ? '⚠️ Backend up v' + h.version + ' — missing: ' + missing.join(', ')
+        : '✅ Backend connected v' + h.version + ' · Claude + ntfy ready';
+      document.getElementById('chk-1').textContent = '✅ Running';
+      document.getElementById('chk-1').style.color = 'var(--green)';
+    } else {
+      document.getElementById('conn-status').textContent = '❌ Backend error ' + r.status;
+    }
+  } catch {
+    document.getElementById('conn-status').textContent = '⚠️ Backend offline — running in demo mode';
+  }
+}
+
+// ── MORNING DATA ─────────────────────────────────────────────
+function loadMorningData() {
+  // Animate KPIs
+  animateNum('kpi-rev', 0, 597, 1200);
+  animateNum('kpi-pool', 0, 119, 1500);
+  animateNum('kpi-tasks', 0, 23, 1000);
+  document.getElementById('kpi-rev-chg').textContent = '↑ $597 vs $0 last month';
+  document.getElementById('kpi-pool-chg').textContent = '↑ First allocation!';
+  document.getElementById('kpi-tasks-chg').textContent = '↑ All agents healthy';
+
+  // Tips
+  document.getElementById('brief-garden-tip').textContent = 'July is perfect for planting broad beans and peas in Perth. Soil temps are ideal. Also a good time to prune roses before the August growth flush.';
+  document.getElementById('brief-studio-tip').textContent = 'Try recording a rough demo today — capture ideas fast. You can polish in post. The best riffs come from 10-minute sessions, not marathon ones.';
+}
+
+function animateNum(id, from, to, duration) {
+  const el = document.getElementById(id);
+  const start = performance.now();
+  function step(now) {
+    const p = Math.min((now - start) / duration, 1);
+    el.textContent = Math.round(from + (to - from) * easeOut(p));
+    if (p < 1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+
+function easeOut(t) { return 1 - Math.pow(1 - t, 3); }
+
+function refreshAll() {
+  loadMorningData();
+  addLog('ops', 'Dashboard refreshed manually');
+}
+
+// ── INIT ─────────────────────────────────────────────────────
+loadMorningData();
+testConnection();
+</script>
 </body>
 </html>
