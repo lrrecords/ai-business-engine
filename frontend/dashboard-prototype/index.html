@@ -99,6 +99,13 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);line-
 
 /* ── CARDS ───────────────────────────────────── */
 .grid{display:grid;gap:16px}
+.demo-banner{background:var(--red-dim);border:1px dashed var(--red);color:#FCA5A5;border-radius:8px;padding:9px 14px;font-size:0.8rem;margin-bottom:14px}
+.tr-table{width:100%;border-collapse:collapse;font-size:0.8rem}
+.tr-table th{text-align:left;color:var(--muted);font-weight:600;text-transform:uppercase;font-size:0.66rem;letter-spacing:0.08em;padding:6px 8px;border-bottom:1px solid var(--border)}
+.tr-table td{padding:7px 8px;border-bottom:1px solid var(--border);font-family:'JetBrains Mono',monospace}
+.tr-empty{color:var(--muted);font-size:0.82rem;padding:10px 0}
+.tr-pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:0.7rem;font-weight:700;letter-spacing:0.05em}
+.tr-pill.ok{background:var(--green-dim);color:var(--green)}.tr-pill.bad{background:var(--red-dim);color:var(--red)}.tr-pill.warn{background:var(--gold-dim);color:var(--gold)}
 .grid-2{grid-template-columns:repeat(2,1fr)}
 .grid-3{grid-template-columns:repeat(3,1fr)}
 .grid-4{grid-template-columns:repeat(4,1fr)}
@@ -322,8 +329,8 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);line-
     <div class="logo-sub">Command Centre</div>
   </div>
   <div class="sidebar-status">
-    <div class="pulse"></div>
-    <span>All Systems Active</span>
+    <div class="pulse" id="sys-pulse"></div>
+    <span id="sys-status">Checking backend…</span>
   </div>
   <nav class="nav">
     <div class="nav-section">Overview</div>
@@ -347,6 +354,9 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);line-
     </div>
 
     <div class="nav-section">Wealth</div>
+    <div class="nav-item" onclick="goTo('trading',this)">
+      <span class="nav-icon">🐙</span> OctoBot Trading
+    </div>
     <div class="nav-item" onclick="goTo('investment',this)">
       <span class="nav-icon">📈</span> Investment Pool
     </div>
@@ -384,6 +394,7 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);line-
 
     <!-- ══ MORNING BRIEF ═════════════════════════════════ -->
     <div class="section active" id="sec-brief">
+      <div class="demo-banner">⚠️ <b>DEMO DATA</b> — revenue, pool and task numbers below are placeholders. Real feeds: <b>OctoBot Trading</b> and <b>Setup</b>.</div>
       <div class="brief-header">
         <div class="brief-greeting">
           <h2>Good morning, <span>Brett</span> 🌿</h2>
@@ -540,6 +551,7 @@ Describe the idea, the problem it solves, or the customer you want to target. Th
 
     <!-- ══ AGENTS ═════════════════════════════════════════ -->
     <div class="section" id="sec-agents">
+      <div class="demo-banner">⚠️ <b>DEMO DATA</b> — this panel is a mock-up and is not connected to real systems yet.</div>
       <div class="grid grid-2" style="margin-bottom:16px">
         <div class="card card-gold">
           <div class="card-header"><div class="card-title">🔬 Research Agent</div><div style="color:var(--gold);font-size:0.72rem;font-weight:600">RUNNING</div></div>
@@ -634,6 +646,7 @@ Describe the idea, the problem it solves, or the customer you want to target. Th
 
     <!-- ══ REVENUE ════════════════════════════════════════ -->
     <div class="section" id="sec-revenue">
+      <div class="demo-banner">⚠️ <b>DEMO DATA</b> — this panel is a mock-up and is not connected to real systems yet.</div>
       <div class="grid grid-4" style="margin-bottom:16px">
         <div class="card stat-card card-gold">
           <div class="card-header"><div class="card-title">Total MRR</div><div class="card-icon">🏆</div></div>
@@ -710,6 +723,7 @@ Describe the idea, the problem it solves, or the customer you want to target. Th
 
     <!-- ══ INVESTMENT ═════════════════════════════════════ -->
     <div class="section" id="sec-investment">
+      <div class="demo-banner">⚠️ <b>DEMO DATA</b> — this panel is a mock-up and is not connected to real systems yet.</div>
       <div class="grid grid-2" style="margin-bottom:16px">
         <div class="card card-gold">
           <div class="card-header"><div class="card-title">💰 Total Investment Pool</div></div>
@@ -848,6 +862,45 @@ Describe the idea, the problem it solves, or the customer you want to target. Th
       </div>
     </div>
 
+    <!-- ══ TRADING (OctoBot, live, read-only) ══ -->
+    <div class="section" id="sec-trading">
+      <div class="grid grid-4" style="margin-bottom:16px">
+        <div class="card stat-card card-gold">
+          <div class="card-header"><div class="card-title">Bot Status</div><div class="card-icon">🐙</div></div>
+          <div id="tr-status"><span class="tr-pill warn">LOADING</span></div>
+          <div class="stat-label" id="tr-checked">—</div>
+        </div>
+        <div class="card stat-card">
+          <div class="card-header"><div class="card-title">Mode</div><div class="card-icon">🧪</div></div>
+          <div class="stat-num" style="font-size:1.4rem" id="tr-mode">—</div>
+          <div class="stat-label">Paper only until Brett lifts it</div>
+        </div>
+        <div class="card stat-card">
+          <div class="card-header"><div class="card-title">Portfolio (USDT)</div><div class="card-icon">💼</div></div>
+          <div class="stat-num" id="tr-value">—</div>
+          <div class="stat-change" id="tr-pnl">—</div>
+        </div>
+        <div class="card stat-card">
+          <div class="card-header"><div class="card-title">Activity</div><div class="card-icon">📊</div></div>
+          <div class="stat-num" id="tr-counts">—</div>
+          <div class="stat-label">trades · open orders</div>
+        </div>
+      </div>
+      <div id="tr-alert"></div>
+      <div class="grid grid-2">
+        <div class="card">
+          <div class="card-header"><div class="card-title">🧾 Recent Trades</div>
+            <button class="btn btn-outline btn-sm" onclick="loadTrading(true)">🔄 Refresh</button></div>
+          <div id="tr-trades" class="tr-empty">—</div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">📌 Open Orders &amp; Positions</div>
+            <a class="btn btn-outline btn-sm" href="https://octobot-production-c0b9.up.railway.app" target="_blank" rel="noopener">Open OctoBot ↗</a></div>
+          <div id="tr-orders" class="tr-empty">—</div>
+        </div>
+      </div>
+    </div>
+
     <!-- ══ SETUP ══════════════════════════════════════════ -->
     <div class="section" id="sec-setup">
       <div class="card card-gold" style="margin-bottom:16px">
@@ -941,6 +994,7 @@ const PAGES = {
   approvals:  { title: '✅ Pending Approvals',    id: 'sec-approvals' },
   revenue:    { title: '💰 Revenue Dashboard',    id: 'sec-revenue' },
   investment: { title: '📈 Investment Pool',      id: 'sec-investment' },
+  trading:    { title: '🐙 OctoBot Trading',      id: 'sec-trading' },
   garden:     { title: '🌱 Garden Mode',          id: 'sec-garden' },
   studio:     { title: '🎸 Studio Mode',          id: 'sec-studio' },
   setup:      { title: '⚙️ Setup & Config',       id: 'sec-setup' }
@@ -954,6 +1008,7 @@ function goTo(page, el) {
   document.getElementById('page-title').textContent = p.title;
   if (el) el.classList.add('active');
   if (window.innerWidth <= 900) document.getElementById('sidebar').classList.remove('open');
+  if (page === 'trading') loadTrading(false);
 }
 
 function toggleSidebar() {
@@ -1109,6 +1164,7 @@ async function testConnection() {
       const i = h.integrations || {};
       const missing = Object.entries({ anthropic: 'ANTHROPIC_API_KEY', auth: 'HERCULES_TOKEN', signed_links: 'HMAC_SECRET', ntfy: 'NTFY_TOPIC' })
         .filter(([k]) => !i[k]).map(([, v]) => v);
+      document.getElementById('sys-status').textContent = missing.length ? 'Backend up — setup incomplete' : 'Backend online';
       document.getElementById('conn-status').textContent = missing.length
         ? '⚠️ Backend up v' + h.version + ' — missing: ' + missing.join(', ')
         : '✅ Backend connected v' + h.version + ' · Claude + ntfy ready';
@@ -1119,6 +1175,8 @@ async function testConnection() {
     }
   } catch {
     document.getElementById('conn-status').textContent = '⚠️ Backend offline — running in demo mode';
+    document.getElementById('sys-status').textContent = 'Backend offline';
+    document.getElementById('sys-pulse').style.background = 'var(--red)';
   }
 }
 
@@ -1154,6 +1212,60 @@ function refreshAll() {
   loadMorningData();
   addLog('ops', 'Dashboard refreshed manually');
 }
+
+// ── TRADING (OctoBot via Hercules OS backend, read-only) ─────
+function esc(v) { return String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function fmtNum(v, d = 2) { const n = Number(v); return isFinite(n) ? n.toLocaleString('en-AU', { maximumFractionDigits: d }) : esc(v); }
+function fmtTime(t) {
+  if (!t) return '';
+  const ms = t > 1e12 ? t : t * 1000;
+  return new Date(ms).toLocaleString('en-AU', { timeZone: 'Australia/Perth', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false });
+}
+async function loadTrading(force) {
+  const st = document.getElementById('tr-status');
+  if (!CONFIG.apiKey) { st.innerHTML = '<span class="tr-pill bad">NO TOKEN</span>'; document.getElementById('tr-checked').textContent = 'Add your HERCULES_TOKEN in Setup'; return; }
+  try {
+    const r = await fetch(CONFIG.apiUrl + '/api/trading/snapshot' + (force ? '?refresh=true' : ''), { headers: apiHeaders(), signal: AbortSignal.timeout(30000) });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const d = await r.json();
+    document.getElementById('tr-checked').textContent = d.checked_at ? 'Checked ' + fmtTime(d.checked_at) : '';
+    if (!d.connected) {
+      st.innerHTML = '<span class="tr-pill bad">NOT CONNECTED</span>';
+      document.getElementById('tr-alert').innerHTML = '<div class="demo-banner">OctoBot not reachable: ' + esc(d.reason) + '</div>';
+      return;
+    }
+    st.innerHTML = '<span class="tr-pill ok">ONLINE</span>';
+    document.getElementById('tr-mode').textContent = d.mode;
+    document.getElementById('tr-alert').innerHTML = d.real_activity_detected
+      ? '<div class="demo-banner" style="font-weight:700">🚨 REAL-MONEY activity detected in OctoBot. Hercules is paper-only — check OctoBot now.</div>' : '';
+    const p = d.portfolio;
+    if (p) {
+      document.getElementById('tr-value').innerHTML = '<span>$</span>' + fmtNum(p.current_value);
+      const up = p.pnl >= 0, el = document.getElementById('tr-pnl');
+      el.className = 'stat-change ' + (up ? 'up' : 'down');
+      el.textContent = (up ? '↑ ' : '↓ ') + fmtNum(p.pnl) + ' (' + (p.pnl_pct ?? 0) + '%) since ' + fmtTime(p.since);
+    } else {
+      document.getElementById('tr-value').textContent = '—';
+      document.getElementById('tr-pnl').textContent = 'No portfolio history yet';
+    }
+    document.getElementById('tr-counts').textContent = d.trades_count + ' · ' + d.open_orders_count;
+    document.getElementById('tr-trades').innerHTML = d.recent_trades.length
+      ? '<table class="tr-table"><tr><th>When</th><th>Pair</th><th>Type</th><th>Price</th><th>Amount</th></tr>' +
+        d.recent_trades.map(t => '<tr><td>' + fmtTime(t.time) + '</td><td>' + esc(t.symbol) + '</td><td>' + esc(t.type) + '</td><td>' + fmtNum(t.price, 6) + '</td><td>' + fmtNum(t.amount, 6) + '</td></tr>').join('') + '</table>'
+      : 'No trades yet — start a strategy in OctoBot (simulator mode).';
+    const rows = [
+      ...d.open_orders.map(o => '<tr><td>Order</td><td>' + esc(o.symbol) + '</td><td>' + esc(o.type || o.side) + '</td><td>' + fmtNum(o.price, 6) + '</td><td>' + fmtNum(o.amount, 6) + '</td></tr>'),
+      ...d.positions.map(o => '<tr><td>Position</td><td>' + esc(o.symbol) + '</td><td>' + esc(o.side) + '</td><td>' + fmtNum(o.entry_price, 6) + '</td><td>' + fmtNum(o.unrealized_pnl) + ' PnL</td></tr>')
+    ];
+    document.getElementById('tr-orders').innerHTML = rows.length
+      ? '<table class="tr-table"><tr><th>Kind</th><th>Pair</th><th>Side</th><th>Price</th><th>Size</th></tr>' + rows.join('') + '</table>'
+      : 'Nothing open right now.';
+  } catch (e) {
+    st.innerHTML = '<span class="tr-pill bad">ERROR</span>';
+    document.getElementById('tr-checked').textContent = e.message;
+  }
+}
+setInterval(() => { if (document.getElementById('sec-trading').classList.contains('active')) loadTrading(false); }, 60000);
 
 // ── INIT ─────────────────────────────────────────────────────
 loadMorningData();

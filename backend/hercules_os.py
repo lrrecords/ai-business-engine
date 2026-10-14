@@ -35,7 +35,9 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field
 
-VERSION = "0.1.0"
+from octobot_client import OctoBotClient
+
+VERSION = "0.2.0"
 
 # ── Config (all from environment / Railway variables) ──────────────────────
 ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY", "")
@@ -46,6 +48,8 @@ NTFY_SERVER = os.getenv("NTFY_SERVER", "https://ntfy.sh").rstrip("/")
 NTFY_TOPIC = os.getenv("NTFY_TOPIC", "")
 NTFY_TOKEN = os.getenv("NTFY_TOKEN", "")  # optional, only for protected topics
 N8N_DECISION_WEBHOOK = os.getenv("N8N_DECISION_WEBHOOK", "")  # optional
+OCTOBOT_URL = os.getenv("OCTOBOT_URL", "https://octobot-production-c0b9.up.railway.app")
+OCTOBOT_PASSWORD = os.getenv("OCTOBOT_PASSWORD", "")
 PUBLIC_URL = os.getenv(
     "PUBLIC_URL",
     f"https://{os.getenv('RAILWAY_PUBLIC_DOMAIN')}" if os.getenv("RAILWAY_PUBLIC_DOMAIN") else "http://localhost:8000",
@@ -71,6 +75,7 @@ app.add_middleware(
 # In-memory store. Survives until the next Railway redeploy — fine for v0.1.
 # Move to Supabase/Redis when approvals need to outlive a restart.
 APPROVALS: dict[str, dict] = {}
+OCTOBOT = OctoBotClient(OCTOBOT_URL, OCTOBOT_PASSWORD)
 
 
 def now_iso() -> str:
@@ -110,6 +115,7 @@ def health():
             "auth": bool(HERCULES_TOKEN),
             "signed_links": bool(HMAC_SECRET),
             "n8n_forward": bool(N8N_DECISION_WEBHOOK),
+            "octobot": OCTOBOT.configured,
         },
     }
 
@@ -277,3 +283,10 @@ async def decide_get(approval_id: str, d: str, sig: str):
 @app.post("/api/approvals/{approval_id}/decide")
 async def decide_post(approval_id: str, d: str, sig: str):
     return await apply_decision(approval_id, d, sig)
+
+
+# ── Trading (OctoBot, read-only) ───────────────────────────────────────────
+@app.get("/api/trading/snapshot", dependencies=[Depends(require_token)])
+async def trading_snapshot(refresh: bool = False):
+    """Bot status, open orders/positions, recent trades and paper P&L. Read-only, cached 60s."""
+    return await OCTOBOT.snapshot(force=refresh)
