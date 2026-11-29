@@ -10,6 +10,7 @@ Endpoints
   POST /api/approvals                   token    — create approval + push to phone via ntfy
   GET  /api/approvals/{id}/decide       signed   — ntfy YES/NO button target (HMAC-signed link)
   POST /api/approvals/{id}/decide       signed   — same, for ntfy "http" actions
+  POST /api/stripe/webhook              stripe   — sale pings + DIY portal-invite approvals (stripe_sales.py)
 
 Auth
   /api/* needs header  X-Hercules-Token: <HERCULES_TOKEN>
@@ -22,6 +23,7 @@ from __future__ import annotations
 
 import hashlib
 import hmac
+import html
 import json
 import os
 import re
@@ -35,9 +37,10 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field
 
+import stripe_sales
 from octobot_client import OctoBotClient
 
-VERSION = "0.2.0"
+VERSION = "0.3.0"
 
 # ── Config (all from environment / Railway variables) ──────────────────────
 ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY", "")
@@ -116,6 +119,8 @@ def health():
             "signed_links": bool(HMAC_SECRET),
             "n8n_forward": bool(N8N_DECISION_WEBHOOK),
             "octobot": OCTOBOT.configured,
+            "stripe_webhook": stripe_sales.stripe_configured(),
+            "supabase_invite": stripe_sales.invite_configured(),
         },
     }
 
@@ -232,8 +237,9 @@ def list_approvals(status: Optional[str] = None):
     return {"count": len(items), "items": items}
 
 
-@app.post("/api/approvals", dependencies=[Depends(require_token)])
-async def create_approval(body: ApprovalIn):
+async def new_approval(body: ApprovalIn, action: Optional[dict] = None) -> dict:
+    """The one code path that creates approvals. `action` is internal only:
+    the public API can't set it, because ApprovalIn has no such field."""
     a = {
         "id": uuid.uuid4().hex[:12],
         **body.model_dump(),
@@ -242,9 +248,27 @@ async def create_approval(body: ApprovalIn):
         "decided_at": None,
         "history": [{"at": now_iso(), "event": "created"}],
     }
+    if action:
+        a["action"] = action
     APPROVALS[a["id"]] = a
     a["ntfy"] = await push_ntfy(a)
     return a
+
+
+@app.post("/api/approvals", dependencies=[Depends(require_token)])
+async def create_approval(body: ApprovalIn):
+    return await new_approval(body)
+
+
+async def _create_internal_approval(*, action: Optional[dict] = None, **fields) -> dict:
+    return await new_approval(ApprovalIn(**fields), action=action)
+
+
+# Things that run once, right after an approval is approved. Keyed by action["type"].
+ON_APPROVE = {"diy_invite": stripe_sales.send_portal_invite}
+
+stripe_sales.CREATE_APPROVAL = _create_internal_approval
+app.include_router(stripe_sales.router)
 
 
 async def apply_decision(approval_id: str, d: str, sig: str) -> dict:
@@ -259,6 +283,14 @@ async def apply_decision(approval_id: str, d: str, sig: str) -> dict:
     a["status"] = "approved" if d == "approve" else "rejected"
     a["decided_at"] = now_iso()
     a["history"].append({"at": a["decided_at"], "event": a["status"], "via": "ntfy"})
+    action = a.get("action") or {}
+    handler = ON_APPROVE.get(action.get("type")) if a["status"] == "approved" else None
+    if handler:
+        try:
+            a["action_result"] = await handler(action)
+        except Exception as e:  # handlers shouldn't raise, but never 500 a phone tap
+            a["action_result"] = {"sent": False, "reason": type(e).__name__}
+        a["history"].append({"at": now_iso(), "event": f"action:{action.get('type')}", "result": a["action_result"]})
     if N8N_DECISION_WEBHOOK:
         try:
             async with httpx.AsyncClient(timeout=10) as client:
@@ -276,7 +308,7 @@ async def decide_get(approval_id: str, d: str, sig: str):
     return f"""<!doctype html><meta name=viewport content="width=device-width,initial-scale=1">
 <title>Hercules</title><body style="background:#0b0b1a;color:#eee;font-family:system-ui;display:grid;place-items:center;height:100vh;margin:0">
 <div style="text-align:center;padding:24px"><div style="font-size:64px">{'✅' if ok else '❌'}</div>
-<h2 style="color:{colour};margin:8px 0">{a['status'].upper()}</h2><p>{a['title']}</p>
+<h2 style="color:{colour};margin:8px 0">{a['status'].upper()}</h2><p>{html.escape(a['title'])}</p>
 <p style="color:#888;font-size:13px">You can close this tab.</p></div></body>"""
 
 
