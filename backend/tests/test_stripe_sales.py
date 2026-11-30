@@ -373,6 +373,18 @@ def test_public_api_cannot_inject_action(client, env):
     assert env["invites"] == []
 
 
+def test_decide_page_escapes_title(client, env):
+    r = client.post(
+        "/api/approvals",
+        json={"title": "<script>alert(1)</script>"},
+        headers={"X-Hercules-Token": TOKEN},
+    )
+    aid = r.json()["id"]
+    page = tap(client, aid, "reject").text
+    assert "<script>" not in page
+    assert "&lt;script&gt;" in page
+
+
 # ── send_portal_invite (real function, mocked transport) ───────────────────
 def _mock_client(handler):
     return httpx.AsyncClient(transport=httpx.MockTransport(handler))
@@ -408,6 +420,12 @@ async def test_invite_request_shape():
     assert req.headers["apikey"] == "srk" and req.headers["authorization"] == "Bearer srk"
     body = json.loads(req.content)
     assert body == {"email": "a@b.co", "data": {"name": "Ada", "source": "stripe_diy"}, "redirect_to": REDIRECT}
+
+
+@pytest.mark.anyio
+async def test_invite_accepts_created_response():
+    c = _mock_client(lambda req: httpx.Response(201, json={"id": "u1"}))
+    assert await ss.send_portal_invite("a@b.co", "Ada", CFG, c) == {"sent": True, "status": 201}
 
 
 @pytest.mark.anyio

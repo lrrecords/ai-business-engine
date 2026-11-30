@@ -234,8 +234,8 @@ async def send_portal_invite(email: str, name: str, cfg: dict, client: Optional[
             r = await client.post(f"{url}/auth/v1/invite", json=body, params=params, headers=headers)
     except Exception as e:  # noqa: BLE001
         return {"sent": False, "reason": type(e).__name__}
-    if r.status_code == 200:
-        return {"sent": True, "status": 200}
+    if r.status_code in (200, 201):
+        return {"sent": True, "status": r.status_code}
     if r.status_code in (400, 422) and "already" in (r.text or "").lower():
         return {"sent": False, "status": r.status_code, "reason": "already registered"}
     return {"sent": False, "status": r.status_code, "reason": f"supabase error {r.status_code}"}

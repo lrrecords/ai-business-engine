@@ -10,13 +10,11 @@ Endpoints
   POST /api/approvals                   token    — create approval + push to phone via ntfy
   GET  /api/approvals/{id}/decide       signed   — ntfy YES/NO button target (HMAC-signed link)
   POST /api/approvals/{id}/decide       signed   — same, for ntfy "http" actions
-  POST /api/stripe/webhook              stripe   — Stripe sale ping + DIY portal-invite approval
-                                                   (see stripe_sales.py; auth = Stripe-Signature)
+  POST /api/stripe/webhook              stripe   — sale pings + DIY portal-invite approvals (stripe_sales.py)
 
 Auth
   /api/* needs header  X-Hercules-Token: <HERCULES_TOKEN>
   /decide links carry an HMAC signature, so they work from a phone tap with no login.
-  /api/stripe/webhook is verified with STRIPE_WEBHOOK_SECRET only.
 
 Run locally:   uvicorn hercules_os:app --reload --port 8000
 """
@@ -25,12 +23,13 @@ from __future__ import annotations
 
 import hashlib
 import hmac
+import html
 import json
 import os
 import re
 import uuid
 from datetime import datetime, timezone
-from typing import Awaitable, Callable, Literal, Optional
+from typing import Literal, Optional
 
 import httpx
 from fastapi import Depends, FastAPI, Header, HTTPException, Request
@@ -80,10 +79,6 @@ app.add_middleware(
 # Move to Supabase/Redis when approvals need to outlive a restart.
 APPROVALS: dict[str, dict] = {}
 OCTOBOT = OctoBotClient(OCTOBOT_URL, OCTOBOT_PASSWORD)
-
-# Approval side effects, keyed by approval["action"]["type"]. Run once, on YES only.
-# Only server-side code (e.g. the Stripe webhook) sets "action"; ApprovalIn can't.
-ON_APPROVE: dict[str, Callable[[dict], Awaitable[dict]]] = {}
 
 
 def now_iso() -> str:
@@ -243,7 +238,8 @@ def list_approvals(status: Optional[str] = None):
 
 
 async def create_approval_record(fields: dict, action: Optional[dict] = None) -> dict:
-    """Shared by POST /api/approvals and server-side callers (Stripe webhook)."""
+    """The one code path that creates approvals. `action` is internal only:
+    the public API can't set it, because ApprovalIn has no such field."""
     a = {
         "id": uuid.uuid4().hex[:12],
         **ApprovalIn(**fields).model_dump(),
@@ -264,6 +260,13 @@ async def create_approval(body: ApprovalIn):
     return await create_approval_record(body.model_dump())
 
 
+# Things that run once, right after an approval is approved. Keyed by action["type"].
+ON_APPROVE = {}
+
+stripe_sales.register(ON_APPROVE)
+app.include_router(stripe_sales.router)
+
+
 async def apply_decision(approval_id: str, d: str, sig: str) -> dict:
     if d not in ("approve", "reject"):
         raise HTTPException(400, "d must be approve or reject")
@@ -276,11 +279,13 @@ async def apply_decision(approval_id: str, d: str, sig: str) -> dict:
     a["status"] = "approved" if d == "approve" else "rejected"
     a["decided_at"] = now_iso()
     a["history"].append({"at": a["decided_at"], "event": a["status"], "via": "ntfy"})
-    action_type = (a.get("action") or {}).get("type")
-    if a["status"] == "approved" and action_type in ON_APPROVE:
+    action = a.get("action") or {}
+    action_type = action.get("type")
+    handler = ON_APPROVE.get(action_type) if a["status"] == "approved" else None
+    if handler:
         try:
-            a["action_result"] = await ON_APPROVE[action_type](a)
-        except Exception as e:  # noqa: BLE001 — a failed side effect must not 500 the phone tap
+            a["action_result"] = await handler(a)
+        except Exception as e:  # handlers shouldn't raise, but never 500 a phone tap
             a["action_result"] = {"sent": False, "reason": type(e).__name__}
         a["history"].append({"at": now_iso(), "event": f"action:{action_type}", "result": a["action_result"]})
     if N8N_DECISION_WEBHOOK:
@@ -300,18 +305,13 @@ async def decide_get(approval_id: str, d: str, sig: str):
     return f"""<!doctype html><meta name=viewport content="width=device-width,initial-scale=1">
 <title>Hercules</title><body style="background:#0b0b1a;color:#eee;font-family:system-ui;display:grid;place-items:center;height:100vh;margin:0">
 <div style="text-align:center;padding:24px"><div style="font-size:64px">{'✅' if ok else '❌'}</div>
-<h2 style="color:{colour};margin:8px 0">{a['status'].upper()}</h2><p>{a['title']}</p>
+<h2 style="color:{colour};margin:8px 0">{a['status'].upper()}</h2><p>{html.escape(a['title'])}</p>
 <p style="color:#888;font-size:13px">You can close this tab.</p></div></body>"""
 
 
 @app.post("/api/approvals/{approval_id}/decide")
 async def decide_post(approval_id: str, d: str, sig: str):
     return await apply_decision(approval_id, d, sig)
-
-
-# ── Stripe sales + DIY onboarding (stripe_sales.py) ───────────────────────
-app.include_router(stripe_sales.router)
-stripe_sales.register(ON_APPROVE)
 
 
 # ── Trading (OctoBot, read-only) ───────────────────────────────────────────
