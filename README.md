@@ -42,6 +42,42 @@ Week 1 Foundation:
 4. Revenue reporting workflow
 5. Paper-trading sandbox only (no live trading automation)
 
+## Stripe sales + DIY onboarding
+HerculesOS (`backend/`, FastAPI on Railway) receives Stripe webhooks at `POST /api/stripe/webhook`
+(`backend/stripe_sales.py`). No n8n, no laptop, no Stripe/Supabase SDK.
+
+- Every `checkout.session.completed` → one ntfy "💰 Sale" push to Brett (with an "Open in Stripe" button).
+- `customer.subscription.deleted` → one "📉 Subscription cancelled" push.
+- If the session's `payment_link` is in `STRIPE_DIY_PAYMENT_LINKS` (Artist Page DIY), Hercules also
+  creates an approval card "Send DIY portal invite to <email>?". **Nothing is emailed to the customer
+  until Brett taps YES.** YES sends one Supabase Auth invite to the artist portal
+  (`PORTAL_INVITE_REDIRECT`); NO, repeat taps, duplicate events and bad signatures send nothing.
+- The webhook is public; its only auth is the `Stripe-Signature` header checked with
+  `STRIPE_WEBHOOK_SECRET` (5-minute tolerance). Bodies over 64 KB get 413.
+- Stripe dashboard setup: Developers → Webhooks → add endpoint
+  `https://<railway-domain>/api/stripe/webhook`, events `checkout.session.completed` and
+  `customer.subscription.deleted`. Add `PORTAL_INVITE_REDIRECT` to Supabase → Auth → URL Configuration
+  → Redirect URLs, or the invite link falls back to the Site URL.
+- `/health` → `integrations.stripe_webhook` / `integrations.supabase_invite` show whether it's configured.
+- **Storage is in memory only** (same as approvals). After a redeploy, pending approvals and the
+  duplicate-event memory are lost; re-send the event from Stripe → Webhooks → event → Resend to get
+  the approval card back.
+- Rollback for a wrong invite: delete the user in Supabase → Auth → Users.
+
+### How to verify
+1. `cd backend && cp .env.example .env` — test values only: a Stripe TEST webhook secret, a throwaway
+   ntfy topic, a Supabase project you can test in, `PORTAL_INVITE_REDIRECT`.
+2. `uvicorn hercules_os:app --reload --port 8000`
+3. `stripe listen --forward-to localhost:8000/api/stripe/webhook` (Stripe CLI, test mode; put the
+   `whsec_...` it prints into `STRIPE_WEBHOOK_SECRET` and restart uvicorn).
+4. `stripe trigger checkout.session.completed` → "💰 Sale" push on the test topic.
+5. DIY path: set `STRIPE_DIY_PAYMENT_LINKS` to a TEST-mode payment link id and buy it with card
+   `4242 4242 4242 4242` → sale push + approval card; tap YES → invite email arrives at the test
+   inbox; the link opens the artist portal.
+6. Re-send the same event from the Stripe CLI/dashboard → no second push, no second card.
+7. `curl -X POST localhost:8000/api/stripe/webhook -d '{}'` → 400 (no signature).
+8. `pip install -r requirements.txt -r requirements-dev.txt && pytest -q` → green.
+
 ## Integration Docs
 - Repo catalog: docs/REPO-INTEGRATION-CATALOG.md
 - Repo triage report: docs/REPO-TRIAGE-REPORT.md

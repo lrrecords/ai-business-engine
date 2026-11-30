@@ -10,10 +10,13 @@ Endpoints
   POST /api/approvals                   token    — create approval + push to phone via ntfy
   GET  /api/approvals/{id}/decide       signed   — ntfy YES/NO button target (HMAC-signed link)
   POST /api/approvals/{id}/decide       signed   — same, for ntfy "http" actions
+  POST /api/stripe/webhook              stripe   — Stripe sale ping + DIY portal-invite approval
+                                                   (see stripe_sales.py; auth = Stripe-Signature)
 
 Auth
   /api/* needs header  X-Hercules-Token: <HERCULES_TOKEN>
   /decide links carry an HMAC signature, so they work from a phone tap with no login.
+  /api/stripe/webhook is verified with STRIPE_WEBHOOK_SECRET only.
 
 Run locally:   uvicorn hercules_os:app --reload --port 8000
 """
@@ -27,7 +30,7 @@ import os
 import re
 import uuid
 from datetime import datetime, timezone
-from typing import Literal, Optional
+from typing import Awaitable, Callable, Literal, Optional
 
 import httpx
 from fastapi import Depends, FastAPI, Header, HTTPException, Request
@@ -35,9 +38,10 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field
 
+import stripe_sales
 from octobot_client import OctoBotClient
 
-VERSION = "0.2.0"
+VERSION = "0.3.0"
 
 # ── Config (all from environment / Railway variables) ──────────────────────
 ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY", "")
@@ -76,6 +80,10 @@ app.add_middleware(
 # Move to Supabase/Redis when approvals need to outlive a restart.
 APPROVALS: dict[str, dict] = {}
 OCTOBOT = OctoBotClient(OCTOBOT_URL, OCTOBOT_PASSWORD)
+
+# Approval side effects, keyed by approval["action"]["type"]. Run once, on YES only.
+# Only server-side code (e.g. the Stripe webhook) sets "action"; ApprovalIn can't.
+ON_APPROVE: dict[str, Callable[[dict], Awaitable[dict]]] = {}
 
 
 def now_iso() -> str:
@@ -116,6 +124,8 @@ def health():
             "signed_links": bool(HMAC_SECRET),
             "n8n_forward": bool(N8N_DECISION_WEBHOOK),
             "octobot": OCTOBOT.configured,
+            "stripe_webhook": bool(stripe_sales.STRIPE_WEBHOOK_SECRET),
+            "supabase_invite": bool(stripe_sales.SUPABASE_URL and stripe_sales.SUPABASE_SERVICE_ROLE_KEY),
         },
     }
 
@@ -232,19 +242,26 @@ def list_approvals(status: Optional[str] = None):
     return {"count": len(items), "items": items}
 
 
-@app.post("/api/approvals", dependencies=[Depends(require_token)])
-async def create_approval(body: ApprovalIn):
+async def create_approval_record(fields: dict, action: Optional[dict] = None) -> dict:
+    """Shared by POST /api/approvals and server-side callers (Stripe webhook)."""
     a = {
         "id": uuid.uuid4().hex[:12],
-        **body.model_dump(),
+        **ApprovalIn(**fields).model_dump(),
         "status": "pending",
         "created_at": now_iso(),
         "decided_at": None,
         "history": [{"at": now_iso(), "event": "created"}],
     }
+    if action:
+        a["action"] = action
     APPROVALS[a["id"]] = a
     a["ntfy"] = await push_ntfy(a)
     return a
+
+
+@app.post("/api/approvals", dependencies=[Depends(require_token)])
+async def create_approval(body: ApprovalIn):
+    return await create_approval_record(body.model_dump())
 
 
 async def apply_decision(approval_id: str, d: str, sig: str) -> dict:
@@ -259,6 +276,13 @@ async def apply_decision(approval_id: str, d: str, sig: str) -> dict:
     a["status"] = "approved" if d == "approve" else "rejected"
     a["decided_at"] = now_iso()
     a["history"].append({"at": a["decided_at"], "event": a["status"], "via": "ntfy"})
+    action_type = (a.get("action") or {}).get("type")
+    if a["status"] == "approved" and action_type in ON_APPROVE:
+        try:
+            a["action_result"] = await ON_APPROVE[action_type](a)
+        except Exception as e:  # noqa: BLE001 — a failed side effect must not 500 the phone tap
+            a["action_result"] = {"sent": False, "reason": type(e).__name__}
+        a["history"].append({"at": now_iso(), "event": f"action:{action_type}", "result": a["action_result"]})
     if N8N_DECISION_WEBHOOK:
         try:
             async with httpx.AsyncClient(timeout=10) as client:
@@ -283,6 +307,11 @@ async def decide_get(approval_id: str, d: str, sig: str):
 @app.post("/api/approvals/{approval_id}/decide")
 async def decide_post(approval_id: str, d: str, sig: str):
     return await apply_decision(approval_id, d, sig)
+
+
+# ── Stripe sales + DIY onboarding (stripe_sales.py) ───────────────────────
+app.include_router(stripe_sales.router)
+stripe_sales.register(ON_APPROVE)
 
 
 # ── Trading (OctoBot, read-only) ───────────────────────────────────────────
