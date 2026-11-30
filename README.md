@@ -42,6 +42,20 @@ Week 1 Foundation:
 4. Revenue reporting workflow
 5. Paper-trading sandbox only (no live trading automation)
 
+## Stripe sales + DIY onboarding (HerculesOS backend)
+`backend/stripe_sales.py` turns Stripe events into phone pings:
+- Any checkout → "💰 Sale: <name> — A$12.00" on ntfy, with an "Open in Stripe" button.
+- An **Artist Page DIY** checkout (Payment Link listed in `STRIPE_DIY_PAYMENT_LINKS`) also creates a Hercules approval: "Send DIY portal invite to <email>?". Tap **YES** and the backend sends the Supabase artist-portal invite. Tap **NO** and nothing happens.
+- A cancelled subscription → "📉 Subscription cancelled".
+
+Set up (once): add the variables in `backend/.env.example` to the Railway service, then in Stripe → Developers → Webhooks add the endpoint `https://<hercules-backend>/api/stripe/webhook` with events `checkout.session.completed` and `customer.subscription.deleted`, and copy its signing secret into `STRIPE_WEBHOOK_SECRET`. `/health` shows `stripe_webhook` and `supabase_invite` as `true` when both are configured.
+
+Note: approvals live in memory. If Railway redeploys before you tap YES, the approval is gone: resend the event from Stripe (Webhooks → event → Resend).
+
+### How to verify
+1. `cd backend && pip install -r requirements.txt -r requirements-dev.txt && pytest -q` (no network needed).
+2. Local end-to-end with the Stripe CLI in test mode: `stripe listen --forward-to localhost:8000/api/stripe/webhook`, put the printed `whsec_...` into `.env`, run `uvicorn hercules_os:app --port 8000`, then `stripe trigger checkout.session.completed`. You should get one ntfy ping.
+
 ## Integration Docs
 - Repo catalog: docs/REPO-INTEGRATION-CATALOG.md
 - Repo triage report: docs/REPO-TRIAGE-REPORT.md
