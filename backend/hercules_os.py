@@ -119,8 +119,8 @@ def health():
             "signed_links": bool(HMAC_SECRET),
             "n8n_forward": bool(N8N_DECISION_WEBHOOK),
             "octobot": OCTOBOT.configured,
-            "stripe_webhook": stripe_sales.stripe_configured(),
-            "supabase_invite": stripe_sales.invite_configured(),
+            "stripe_webhook": bool(stripe_sales.STRIPE_WEBHOOK_SECRET),
+            "supabase_invite": bool(stripe_sales.SUPABASE_URL and stripe_sales.SUPABASE_SERVICE_ROLE_KEY),
         },
     }
 
@@ -237,12 +237,12 @@ def list_approvals(status: Optional[str] = None):
     return {"count": len(items), "items": items}
 
 
-async def new_approval(body: ApprovalIn, action: Optional[dict] = None) -> dict:
+async def create_approval_record(fields: dict, action: Optional[dict] = None) -> dict:
     """The one code path that creates approvals. `action` is internal only:
     the public API can't set it, because ApprovalIn has no such field."""
     a = {
         "id": uuid.uuid4().hex[:12],
-        **body.model_dump(),
+        **ApprovalIn(**fields).model_dump(),
         "status": "pending",
         "created_at": now_iso(),
         "decided_at": None,
@@ -257,17 +257,13 @@ async def new_approval(body: ApprovalIn, action: Optional[dict] = None) -> dict:
 
 @app.post("/api/approvals", dependencies=[Depends(require_token)])
 async def create_approval(body: ApprovalIn):
-    return await new_approval(body)
-
-
-async def _create_internal_approval(*, action: Optional[dict] = None, **fields) -> dict:
-    return await new_approval(ApprovalIn(**fields), action=action)
+    return await create_approval_record(body.model_dump())
 
 
 # Things that run once, right after an approval is approved. Keyed by action["type"].
-ON_APPROVE = {"diy_invite": stripe_sales.send_portal_invite}
+ON_APPROVE = {}
 
-stripe_sales.CREATE_APPROVAL = _create_internal_approval
+stripe_sales.register(ON_APPROVE)
 app.include_router(stripe_sales.router)
 
 
@@ -284,13 +280,14 @@ async def apply_decision(approval_id: str, d: str, sig: str) -> dict:
     a["decided_at"] = now_iso()
     a["history"].append({"at": a["decided_at"], "event": a["status"], "via": "ntfy"})
     action = a.get("action") or {}
-    handler = ON_APPROVE.get(action.get("type")) if a["status"] == "approved" else None
+    action_type = action.get("type")
+    handler = ON_APPROVE.get(action_type) if a["status"] == "approved" else None
     if handler:
         try:
-            a["action_result"] = await handler(action)
+            a["action_result"] = await handler(a)
         except Exception as e:  # handlers shouldn't raise, but never 500 a phone tap
             a["action_result"] = {"sent": False, "reason": type(e).__name__}
-        a["history"].append({"at": now_iso(), "event": f"action:{action.get('type')}", "result": a["action_result"]})
+        a["history"].append({"at": now_iso(), "event": f"action:{action_type}", "result": a["action_result"]})
     if N8N_DECISION_WEBHOOK:
         try:
             async with httpx.AsyncClient(timeout=10) as client:

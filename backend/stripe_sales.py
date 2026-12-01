@@ -1,17 +1,18 @@
 """
-Stripe sales → phone pings, and one-tap DIY portal invites.
+Stripe sales + DIY artist-portal onboarding for Hercules OS.
 
-POST /api/stripe/webhook   public — authenticated by the Stripe-Signature header only
+  POST /api/stripe/webhook   public — auth is the Stripe-Signature header only
 
-What it does
-  checkout.session.completed      → "💰 Sale" ntfy ping
-    · paid through a DIY Payment Link (STRIPE_DIY_PAYMENT_LINKS) → also creates a Hercules
-      approval "Send DIY portal invite to <email>?". Tapping YES sends the Supabase invite.
-  customer.subscription.deleted   → "📉 Subscription cancelled" ping
-  anything else                   → 200 {"ignored": true}
+Flow
+  Stripe Payment Link sale → signed webhook → ntfy "💰 Sale" ping to Brett.
+  If the sale came from an Artist Page DIY Payment Link (STRIPE_DIY_PAYMENT_LINKS),
+  an approval card is also created. Only when Brett taps YES does Hercules send the
+  buyer a Supabase Auth invite to the artist portal. Nothing is emailed before YES.
 
-No Stripe API calls and no new dependencies: the signature check is stdlib HMAC-SHA256.
-State (seen event ids) is in memory, like approvals — a redeploy forgets it.
+No Stripe or Supabase SDK: stdlib hmac for the signature, httpx for HTTP.
+Config shared with the rest of Hercules (NTFY_*, approvals) is read from
+hercules_os at call time; only the Stripe/Supabase variables are read here.
+Never logs keys, signatures or payloads.
 """
 
 from __future__ import annotations
@@ -20,239 +21,303 @@ import hashlib
 import hmac
 import json
 import os
+import re
 import time
-from typing import Callable, Optional
+from typing import Any, Optional
 
 import httpx
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, Request
+from fastapi.responses import JSONResponse
+
+# ── Config (Stripe / Supabase only; everything else comes from hercules_os) ──
+STRIPE_WEBHOOK_SECRET = os.getenv("STRIPE_WEBHOOK_SECRET", "")
+STRIPE_DIY_PAYMENT_LINKS = {
+    p.strip() for p in os.getenv("STRIPE_DIY_PAYMENT_LINKS", "").split(",") if p.strip()
+}
+SUPABASE_URL = os.getenv("SUPABASE_URL", "").rstrip("/")
+SUPABASE_SERVICE_ROLE_KEY = os.getenv("SUPABASE_SERVICE_ROLE_KEY", "")
+PORTAL_INVITE_REDIRECT = os.getenv(
+    "PORTAL_INVITE_REDIRECT",
+    "https://artists.lrrecords.com.au/admin/admin.html?label=lrrecords",
+)
+
+MAX_BODY_BYTES = 64 * 1024
+SIGNATURE_TOLERANCE = 300
+SEEN_EVENTS_MAX = 2000
+EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+
+# event.id → first-seen unix time. In-memory, like APPROVALS: lost on redeploy.
+SEEN_EVENTS: dict[str, float] = {}
 
 router = APIRouter()
 
-MAX_BODY_BYTES = 64 * 1024
-SIGNATURE_TOLERANCE_SECONDS = 300
 
-SEEN_EVENTS: dict[str, float] = {}
-SEEN_LIMIT = 1000
+def _hos():
+    """hercules_os, imported lazily so this module has no import-time cycle."""
+    import hercules_os
 
-
-# ── Config (read at call time so tests and Railway variable changes just work) ─
-def cfg(name: str, default: str = "") -> str:
-    return os.getenv(name, default).strip()
+    return hercules_os
 
 
-def diy_links() -> set[str]:
-    return {x.strip() for x in cfg("STRIPE_DIY_PAYMENT_LINKS").split(",") if x.strip()}
+def supabase_cfg() -> dict:
+    return {
+        "SUPABASE_URL": SUPABASE_URL,
+        "SUPABASE_SERVICE_ROLE_KEY": SUPABASE_SERVICE_ROLE_KEY,
+        "PORTAL_INVITE_REDIRECT": PORTAL_INVITE_REDIRECT,
+    }
 
 
-def stripe_configured() -> bool:
-    return bool(cfg("STRIPE_WEBHOOK_SECRET"))
-
-
-def invite_configured() -> bool:
-    return bool(cfg("SUPABASE_URL") and cfg("SUPABASE_SERVICE_ROLE_KEY"))
-
-
-# ── Pure helpers ─────────────────────────────────────────────────────────────
+# ── Pure helpers ───────────────────────────────────────────────────────────
 def verify_stripe_signature(
-    payload: bytes, header: Optional[str], secret: str, now: Optional[float] = None,
-    tolerance: int = SIGNATURE_TOLERANCE_SECONDS,
+    payload: bytes, header: str, secret: str, now: int, tolerance: int = SIGNATURE_TOLERANCE
 ) -> bool:
-    """True if any v1 signature in the Stripe-Signature header matches. Never raises."""
+    """Stripe webhook signature check (scheme v1). Never raises."""
     try:
-        if not payload or not header or not secret:
+        if not secret or not header or not isinstance(payload, (bytes, bytearray)):
             return False
-        parts: dict[str, list[str]] = {}
-        for item in header.split(","):
-            if "=" not in item:
+        ts: Optional[str] = None
+        sigs: list[str] = []
+        for part in header.split(","):
+            key, sep, value = part.strip().partition("=")
+            if not sep:
                 continue
-            k, v = item.split("=", 1)
-            parts.setdefault(k.strip(), []).append(v.strip())
-        t = parts.get("t", [None])[0]
-        sigs = parts.get("v1", [])
-        if not t or not sigs:
+            if key == "t":
+                ts = value
+            elif key == "v1" and value:
+                sigs.append(value)
+        if not ts or not sigs:
             return False
-        ts = int(t)
-        now = time.time() if now is None else now
-        if abs(now - ts) > tolerance:
+        t = int(ts)
+        if abs(int(now) - t) > tolerance:
             return False
-        expected = hmac.new(secret.encode(), f"{t}.".encode() + payload, hashlib.sha256).hexdigest()
+        expected = hmac.new(secret.encode(), ts.encode() + b"." + bytes(payload), hashlib.sha256).hexdigest()
+        # compare against every v1 (Stripe sends several during secret rotation)
         return any(hmac.compare_digest(expected, s) for s in sigs)
-    except Exception:
+    except Exception:  # noqa: BLE001 — must never raise on hostile input
         return False
 
 
-def parse_sale(event: dict, diy: set[str]) -> Optional[dict]:
+def _d(v: Any) -> dict:
+    return v if isinstance(v, dict) else {}
+
+
+def _s(v: Any) -> str:
+    return v.strip() if isinstance(v, str) else ""
+
+
+def parse_sale(event: dict, diy_links: set[str]) -> Optional[dict]:
     """Turn a Stripe event into a small sale dict, or None if we don't care about it."""
-    if not isinstance(event, dict):
-        return None
+    event = _d(event)
     etype = event.get("type")
-    obj = (event.get("data") or {}).get("object") or {}
-    if not isinstance(obj, dict):
-        obj = {}
+    obj = _d(_d(event.get("data")).get("object"))
+
     if etype == "checkout.session.completed":
-        details = obj.get("customer_details") or {}
-        email = (details.get("email") or obj.get("customer_email") or "").strip().lower()
-        name = (details.get("name") or "").strip()
-        amount = obj.get("amount_total")
-        sale = {
-            "kind": "diy" if obj.get("payment_link") in diy else "sale",
+        cd = _d(obj.get("customer_details"))
+        email = _s(cd.get("email")).lower()
+        amount_total = obj.get("amount_total")
+        amount = amount_total / 100 if isinstance(amount_total, (int, float)) and not isinstance(amount_total, bool) else 0.0
+        payment_link = _s(obj.get("payment_link"))
+        kind = "diy" if payment_link and payment_link in diy_links else "sale"
+        note = ""
+        if kind == "diy" and not EMAIL_RE.match(email):
+            kind, note = "sale", "no email — invite manually"
+        return {
+            "kind": kind,
             "email": email,
-            "name": name,
-            "amount": (amount / 100) if isinstance(amount, (int, float)) else None,
-            "currency": (obj.get("currency") or "aud").upper(),
-            "session_id": obj.get("id") or "",
-            "note": "",
+            "name": _s(cd.get("name")),
+            "amount": amount,
+            "currency": _s(obj.get("currency")).upper(),
+            "mode": _s(obj.get("mode")),
+            "payment_link": payment_link,
+            "session_id": _s(obj.get("id")),
+            "note": note,
         }
-        if sale["kind"] == "diy" and not email:
-            sale["kind"] = "sale"
-            sale["note"] = "no email — invite manually"
-        return sale
+
     if etype == "customer.subscription.deleted":
-        return {"kind": "cancelled", "subscription_id": obj.get("id") or "", "customer": obj.get("customer") or ""}
+        return {
+            "kind": "cancelled",
+            "subscription_id": _s(obj.get("id")),
+            "customer": _s(obj.get("customer")),
+        }
+
     return None
 
 
-def money(amount: Optional[float], currency: str) -> str:
-    if amount is None:
-        return "amount unknown"
-    prefix = "A$" if currency == "AUD" else f"{currency} "
-    return f"{prefix}{amount:,.2f}"
+def _money(amount: float, currency: str) -> str:
+    if currency in ("AUD", ""):
+        return f"A${amount:.2f}"
+    return f"{currency} {amount:.2f}"
 
 
 def build_sale_ping(sale: dict) -> dict:
-    """ntfy JSON payload (without topic) for a sale or cancellation."""
-    if sale["kind"] == "cancelled":
-        return {
+    """ntfy JSON-publish payload (without topic) for a parsed sale."""
+    if sale.get("kind") == "cancelled":
+        sub = sale.get("subscription_id") or ""
+        payload = {
             "title": "📉 Subscription cancelled",
-            "message": f"Subscription {sale.get('subscription_id') or '?'} was cancelled.",
+            "message": f"Subscription: {sub or '?'}\nCustomer: {sale.get('customer') or '?'}",
             "priority": 3,
             "tags": ["chart_with_downwards_trend"],
         }
-    who = sale.get("name") or sale.get("email") or "someone"
-    title = f"💰 Sale: {who} — {money(sale.get('amount'), sale.get('currency', 'AUD'))}"
-    if sale["kind"] == "diy":
-        title += " DIY"
-    msg = "New Stripe checkout."
-    if sale["kind"] == "diy":
-        msg = "Artist Page DIY signup. Approve the portal invite in Hercules."
+        if sub:
+            payload["actions"] = [
+                {"action": "view", "label": "Open in Stripe", "url": f"https://dashboard.stripe.com/subscriptions/{sub}"}
+            ]
+        return payload
+
+    who = sale.get("name") or sale.get("email") or "unknown buyer"
+    title = f"💰 Sale: {who} — {_money(float(sale.get('amount') or 0), sale.get('currency') or '')}"
+    if sale.get("kind") == "diy":
+        title += " · DIY"
+    lines = [
+        f"Email: {sale.get('email') or '—'}",
+        f"Mode: {sale.get('mode') or '—'}",
+        f"Payment link: {sale.get('payment_link') or '—'}",
+    ]
+    if sale.get("kind") == "diy":
+        lines.append("Approval card sent — tap YES to invite them to the artist portal.")
     if sale.get("note"):
-        msg += f" ({sale['note']})"
-    ping = {"title": title[:250], "message": msg, "priority": 4, "tags": ["moneybag"]}
+        lines.append(f"Note: {sale['note']}")
+    payload = {
+        "title": title[:250],
+        "message": "\n".join(lines),
+        "priority": 4,
+        "tags": ["moneybag"],
+    }
     if sale.get("session_id"):
-        ping["actions"] = [{
-            "action": "view",
-            "label": "Open in Stripe",
-            "url": f"https://dashboard.stripe.com/checkout/sessions/{sale['session_id']}",
-        }]
-    return ping
+        payload["actions"] = [
+            {
+                "action": "view",
+                "label": "Open in Stripe",
+                "url": f"https://dashboard.stripe.com/checkout/sessions/{sale['session_id']}",
+            }
+        ]
+    return payload
 
 
-async def publish(ping: dict) -> dict:
-    topic = cfg("NTFY_TOPIC")
-    if not topic:
+# ── Side effects ───────────────────────────────────────────────────────────
+async def publish_ntfy(payload: dict) -> dict:
+    """Same JSON-publish pattern as hercules_os.push_ntfy, using its NTFY_* config."""
+    hos = _hos()
+    if not hos.NTFY_TOPIC:
         return {"sent": False, "reason": "NTFY_TOPIC not set"}
-    server = cfg("NTFY_SERVER", "https://ntfy.sh").rstrip("/")
-    token = cfg("NTFY_TOKEN")
-    headers = {"Authorization": f"Bearer {token}"} if token else {}
+    headers = {"Authorization": f"Bearer {hos.NTFY_TOKEN}"} if hos.NTFY_TOKEN else {}
     try:
         async with httpx.AsyncClient(timeout=10) as client:
-            r = await client.post(server, json={"topic": topic, **ping}, headers=headers)
+            r = await client.post(hos.NTFY_SERVER, json={"topic": hos.NTFY_TOPIC, **payload}, headers=headers)
         return {"sent": r.status_code == 200, "status": r.status_code}
-    except Exception as e:  # never let a ping failure become a 500
+    except httpx.HTTPError as e:
         return {"sent": False, "reason": type(e).__name__}
 
 
-async def send_portal_invite(action: dict) -> dict:
-    """ON_APPROVE handler for action type 'diy_invite'. Never raises, never logs keys."""
-    url, key = cfg("SUPABASE_URL").rstrip("/"), cfg("SUPABASE_SERVICE_ROLE_KEY")
-    email = (action or {}).get("email") or ""
-    if not (url and key):
-        return {"sent": False, "reason": "Supabase invite not configured"}
-    if not email:
-        return {"sent": False, "reason": "no email on the approval"}
-    body = {
-        "email": email,
-        "data": {"name": action.get("name") or "", "source": "stripe_diy"},
-        "redirect_to": cfg(
-            "PORTAL_INVITE_REDIRECT", "https://artists.lrrecords.com.au/admin/admin.html?label=lrrecords"
-        ),
-    }
+async def send_portal_invite(email: str, name: str, cfg: dict, client: Optional[httpx.AsyncClient]) -> dict:
+    """Supabase Auth admin invite. Never raises, never logs the key."""
+    url = (cfg.get("SUPABASE_URL") or "").rstrip("/")
+    key = cfg.get("SUPABASE_SERVICE_ROLE_KEY") or ""
+    redirect = cfg.get("PORTAL_INVITE_REDIRECT") or ""
+    if not url or not key:
+        return {"sent": False, "reason": "SUPABASE_* not set"}
+    if not EMAIL_RE.match(email or ""):
+        return {"sent": False, "reason": "invalid email"}
+    body = {"email": email, "data": {"name": name or "", "source": "stripe_diy"}}
+    params = {}
+    if redirect:
+        # GoTrue reads redirect_to from the query string; also sent in the body as briefed.
+        body["redirect_to"] = redirect
+        params["redirect_to"] = redirect
+    headers = {"apikey": key, "Authorization": f"Bearer {key}"}
     try:
-        async with httpx.AsyncClient(timeout=15) as client:
-            r = await client.post(
-                f"{url}/auth/v1/invite",
-                json=body,
-                headers={"apikey": key, "Authorization": f"Bearer {key}"},
-            )
-        if r.status_code in (200, 201):
-            return {"sent": True}
-        text = r.text.lower()
-        if "already" in text and "regist" in text:
-            return {"sent": False, "reason": "already registered"}
-        return {"sent": False, "reason": f"supabase {r.status_code}"}
-    except Exception as e:
+        if client is None:
+            async with httpx.AsyncClient(timeout=10) as c:
+                r = await c.post(f"{url}/auth/v1/invite", json=body, params=params, headers=headers)
+        else:
+            r = await client.post(f"{url}/auth/v1/invite", json=body, params=params, headers=headers)
+    except Exception as e:  # noqa: BLE001
         return {"sent": False, "reason": type(e).__name__}
+    if r.status_code in (200, 201):
+        return {"sent": True, "status": r.status_code}
+    if r.status_code in (400, 422) and "already" in (r.text or "").lower():
+        return {"sent": False, "status": r.status_code, "reason": "already registered"}
+    return {"sent": False, "status": r.status_code, "reason": f"supabase error {r.status_code}"}
 
 
-def remember(event_id: str) -> bool:
-    """True if this event id is new. Keeps the dict bounded."""
-    if event_id in SEEN_EVENTS:
-        return False
-    if len(SEEN_EVENTS) >= SEEN_LIMIT:
-        for k in sorted(SEEN_EVENTS, key=SEEN_EVENTS.get)[: SEEN_LIMIT // 10]:
-            SEEN_EVENTS.pop(k, None)
+async def diy_invite_handler(a: dict) -> dict:
+    """ON_APPROVE handler for action type "diy_invite"."""
+    action = a.get("action") or {}
+    return await send_portal_invite(action.get("email", ""), action.get("name", ""), supabase_cfg(), None)
+
+
+def register(on_approve: dict) -> None:
+    on_approve["diy_invite"] = diy_invite_handler
+
+
+def _remember(event_id: str) -> None:
     SEEN_EVENTS[event_id] = time.time()
-    return True
+    if len(SEEN_EVENTS) > SEEN_EVENTS_MAX:
+        for old in sorted(SEEN_EVENTS, key=SEEN_EVENTS.get)[: len(SEEN_EVENTS) - SEEN_EVENTS_MAX]:
+            SEEN_EVENTS.pop(old, None)
 
 
-# ── Route ───────────────────────────────────────────────────────────────────
-# Set by hercules_os at import time: creates an approval through the same code path
-# as POST /api/approvals and returns it.
-CREATE_APPROVAL: Optional[Callable] = None
-
-
+# ── Webhook ────────────────────────────────────────────────────────────────
 @router.post("/api/stripe/webhook")
 async def stripe_webhook(request: Request):
-    secret = cfg("STRIPE_WEBHOOK_SECRET")
-    if not secret:
-        raise HTTPException(503, "STRIPE_WEBHOOK_SECRET not set on the server")
+    declared = request.headers.get("content-length", "")
+    if declared.isdigit() and int(declared) > MAX_BODY_BYTES:
+        return JSONResponse({"ok": False, "error": "payload too large"}, status_code=413)
     payload = await request.body()
     if len(payload) > MAX_BODY_BYTES:
-        raise HTTPException(413, "Payload too large")
-    if not verify_stripe_signature(payload, request.headers.get("stripe-signature"), secret):
-        raise HTTPException(400, "Invalid Stripe signature")
+        return JSONResponse({"ok": False, "error": "payload too large"}, status_code=413)
+
+    sig_header = request.headers.get("stripe-signature", "")
+    if not verify_stripe_signature(payload, sig_header, STRIPE_WEBHOOK_SECRET, int(time.time())):
+        return JSONResponse({"ok": False, "error": "bad signature"}, status_code=400)
+
     try:
         event = json.loads(payload)
     except ValueError:
-        raise HTTPException(400, "Invalid JSON")
+        return JSONResponse({"ok": False, "error": "invalid json"}, status_code=400)
     if not isinstance(event, dict):
-        raise HTTPException(400, "Invalid event")
+        return JSONResponse({"ok": False, "error": "invalid json"}, status_code=400)
 
-    event_id = str(event.get("id") or "")
-    if event_id and not remember(event_id):
-        return {"ok": True, "duplicate": True}
+    event_id = event.get("id") if isinstance(event.get("id"), str) else ""
+    if event_id:
+        if event_id in SEEN_EVENTS:
+            return {"ok": True, "duplicate": True}
+        _remember(event_id)  # before any await, so a concurrent retry is also caught
 
-    sale = parse_sale(event, diy_links())
+    sale = parse_sale(event, STRIPE_DIY_PAYMENT_LINKS)
     if sale is None:
         return {"ok": True, "ignored": True}
 
-    result: dict = {"ok": True, "kind": sale["kind"], "ntfy": await publish(build_sale_ping(sale))}
+    out: dict[str, Any] = {"ok": True, "kind": sale["kind"]}
+    try:
+        out["ntfy"] = await publish_ntfy(build_sale_ping(sale))
+    except Exception as e:  # noqa: BLE001 — Stripe must always get a 2xx
+        out["ntfy"] = {"sent": False, "reason": type(e).__name__}
 
     if sale["kind"] == "diy":
-        if CREATE_APPROVAL is None:
-            result["approval"] = {"created": False, "reason": "approvals not wired"}
-        else:
-            try:
-                a = await CREATE_APPROVAL(
-                    title=f"Send DIY portal invite to {sale['email']}?",
-                    detail=f"{sale.get('name') or sale['email']} bought Artist Page DIY. "
-                           "YES sends the artist-portal invite email from Supabase.",
-                    risk="low",
-                    source="stripe",
-                    rollback="Delete the user in Supabase → Authentication → Users",
-                    action={"type": "diy_invite", "email": sale["email"], "name": sale.get("name") or ""},
-                )
-                result["approval"] = {"created": True, "id": a["id"]}
-            except Exception as e:
-                result["approval"] = {"created": False, "reason": type(e).__name__}
-    return result
+        try:
+            hos = _hos()
+            who = sale["name"] or sale["email"]
+            detail = (
+                f"Name: {sale['name'] or '—'}\n"
+                f"Email: {sale['email']}\n"
+                f"Amount: {_money(sale['amount'], sale['currency'])}\n"
+                f"Plan: {sale['payment_link']} ({sale['mode'] or '?'})\n\n"
+                f"YES sends {who} a Supabase invite to the artist portal."
+            )
+            a = await hos.create_approval_record(
+                {
+                    "title": f"Send DIY portal invite to {sale['email']}?"[:200],
+                    "detail": detail[:2000],
+                    "risk": "low",
+                    "source": "stripe",
+                    "rollback": "Delete the user in Supabase → Auth → Users",
+                },
+                action={"type": "diy_invite", "email": sale["email"], "name": sale["name"]},
+            )
+            out["approval_id"] = a["id"]
+            out["approval_ntfy"] = a.get("ntfy")
+        except Exception as e:  # noqa: BLE001
+            out["approval_error"] = type(e).__name__
+    return out

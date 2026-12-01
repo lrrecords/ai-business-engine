@@ -24,6 +24,7 @@ exports/
 backups/
 *.zip
 
+# Python
 __pycache__/
 *.pyc
 .pytest_cache/
