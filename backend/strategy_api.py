@@ -94,12 +94,15 @@ async def _request(method: str, table: str, *, params: dict | None = None, json:
     key = SUPABASE_SERVICE_ROLE_KEY
     if not url or not key:
         raise HTTPException(503, "Supabase is not configured")
+    headers = {"apikey": key, "Prefer": "return=representation"}
+    if key.startswith("eyJ") and key.count(".") == 2:
+        headers["Authorization"] = f"Bearer {key}"
     try:
         async with httpx.AsyncClient(timeout=10.0) as client:
             response = await client.request(
                 method, f"{url.rstrip('/')}/rest/v1/{table}",
                 params=params, json=json,
-                headers={"apikey": key, "Authorization": f"Bearer {key}", "Prefer": "return=representation"},
+                headers=headers,
             )
     except httpx.RequestError:
         raise HTTPException(503, "Supabase connection failed") from None

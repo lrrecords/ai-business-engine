@@ -72,10 +72,20 @@ def client(store):
     return TestClient(hos.app)
 
 
-def test_health_probes_all_strategy_tables_without_leaking_config(monkeypatch, caplog):
+@pytest.mark.parametrize(
+    ("service_role_key", "expected_authorization"),
+    [
+        ("sb_secret_test-key", None),
+        ("eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ0ZXN0In0.signature",
+         "Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ0ZXN0In0.signature"),
+    ],
+)
+def test_health_probes_all_strategy_tables_without_leaking_config(
+    monkeypatch, caplog, service_role_key, expected_authorization
+):
     url = "https://health-test.supabase.invalid"
     monkeypatch.setattr(strategy_api, "SUPABASE_URL", url)
-    monkeypatch.setattr(strategy_api, "SUPABASE_SERVICE_ROLE_KEY", SECRET)
+    monkeypatch.setattr(strategy_api, "SUPABASE_SERVICE_ROLE_KEY", service_role_key)
     requests = []
     original = httpx.AsyncClient
 
@@ -99,10 +109,13 @@ def test_health_probes_all_strategy_tables_without_leaking_config(monkeypatch, c
     for request in requests:
         assert request.method == "GET"
         assert dict(request.url.params) == {"select": "id", "limit": "0"}
-        assert request.headers["apikey"] == SECRET
-        assert request.headers["authorization"] == f"Bearer {SECRET}"
-    assert SECRET not in response.text and url not in response.text
-    assert SECRET not in caplog.text and url not in caplog.text
+        assert request.headers["apikey"] == service_role_key
+        if expected_authorization:
+            assert request.headers["authorization"] == expected_authorization
+        else:
+            assert "authorization" not in request.headers
+    assert service_role_key not in response.text and url not in response.text
+    assert service_role_key not in caplog.text and url not in caplog.text
 
 
 @pytest.mark.parametrize("missing", ["SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY"])
@@ -350,7 +363,7 @@ def test_postgrest_errors_are_explicit_and_never_leak_secret(monkeypatch):
 
     def bad_response(request):
         assert request.headers["apikey"] == SECRET
-        assert request.headers["authorization"] == f"Bearer {SECRET}"
+        assert "authorization" not in request.headers
         return httpx.Response(400, text=SECRET)
 
     use_transport(bad_response)
