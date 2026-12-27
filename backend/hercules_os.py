@@ -10,6 +10,7 @@ Endpoints
   POST /api/approvals                   token    — create approval + push to phone via ntfy
   GET  /api/approvals/{id}/decide       signed   — ntfy YES/NO button target (HMAC-signed link)
   POST /api/approvals/{id}/decide       signed   — same, for ntfy "http" actions
+  POST /api/stripe/webhook              stripe   — sale pings + DIY portal-invite approvals (stripe_sales.py)
 
 Auth
   /api/* needs header  X-Hercules-Token: <HERCULES_TOKEN>
@@ -22,6 +23,7 @@ from __future__ import annotations
 
 import hashlib
 import hmac
+import html
 import json
 import os
 import re
@@ -35,10 +37,11 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field
 
+import stripe_sales
 from octobot_client import OctoBotClient
 import strategy_api
 
-VERSION = "0.2.0"
+VERSION = "0.3.0"
 
 # ── Config (all from environment / Railway variables) ──────────────────────
 ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY", "")
@@ -125,6 +128,8 @@ async def health():
             "n8n_forward": bool(N8N_DECISION_WEBHOOK),
             "octobot": OCTOBOT.configured,
             "strategies": await strategy_api.strategy_tables_reachable(),
+            "stripe_webhook": bool(stripe_sales.STRIPE_WEBHOOK_SECRET),
+            "supabase_invite": bool(stripe_sales.SUPABASE_URL and stripe_sales.SUPABASE_SERVICE_ROLE_KEY),
         },
     }
 
@@ -242,6 +247,8 @@ def list_approvals(status: Optional[str] = None):
 
 
 async def create_approval_record(body: dict, action: dict | None = None) -> dict:
+    """The one code path that creates approvals. `action` is internal only:
+    the public API can't set it, because ApprovalIn has no such field."""
     approval_body = ApprovalIn(**body)
     a = {
         "id": uuid.uuid4().hex[:12],
@@ -263,6 +270,13 @@ async def create_approval(body: ApprovalIn):
     return await create_approval_record(body.model_dump())
 
 
+# Things that run once, right after an approval is approved. Keyed by action["type"].
+ON_APPROVE = {}
+
+stripe_sales.register(ON_APPROVE)
+app.include_router(stripe_sales.router)
+
+
 async def apply_decision(approval_id: str, d: str, sig: str) -> dict:
     if d not in ("approve", "reject"):
         raise HTTPException(400, "d must be approve or reject")
@@ -280,6 +294,13 @@ async def apply_decision(approval_id: str, d: str, sig: str) -> dict:
         a["status"] = "approved" if d == "approve" else "rejected"
         a["decided_at"] = now_iso()
         a["history"].append({"at": a["decided_at"], "event": a["status"], "via": "ntfy"})
+    handler = ON_APPROVE.get(action_type) if a["status"] == "approved" else None
+    if handler:
+        try:
+            a["action_result"] = await handler(a)
+        except Exception as e:  # handlers shouldn't raise, but never 500 a phone tap
+            a["action_result"] = {"sent": False, "reason": type(e).__name__}
+        a["history"].append({"at": now_iso(), "event": f"action:{action_type}", "result": a["action_result"]})
     if N8N_DECISION_WEBHOOK:
         try:
             async with httpx.AsyncClient(timeout=10) as client:
@@ -297,7 +318,7 @@ async def decide_get(approval_id: str, d: str, sig: str):
     return f"""<!doctype html><meta name=viewport content="width=device-width,initial-scale=1">
 <title>Hercules</title><body style="background:#0b0b1a;color:#eee;font-family:system-ui;display:grid;place-items:center;height:100vh;margin:0">
 <div style="text-align:center;padding:24px"><div style="font-size:64px">{'✅' if ok else '❌'}</div>
-<h2 style="color:{colour};margin:8px 0">{a['status'].upper()}</h2><p>{a['title']}</p>
+<h2 style="color:{colour};margin:8px 0">{a['status'].upper()}</h2><p>{html.escape(a['title'])}</p>
 <p style="color:#888;font-size:13px">You can close this tab.</p></div></body>"""
 
 
