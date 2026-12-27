@@ -59,3 +59,36 @@ Week 1 Foundation:
 - OpenManus adapter: agents/openmanus-adapter.md
 - mini-swe-agent adapter: agents/mini-swe-agent-adapter.md
 - Vision notes: docs/SPEECH-TO-VISION.md
+
+## Paper Strategy Pipeline
+
+This feature stores strategy ideas and recorded paper trades in Supabase, calculates
+performance statistics, and sends qualifying promotion requests through the existing
+ntfy approval flow. It is paper-only: it does not place, route, or simulate orders
+with any broker, exchange, or prop firm.
+
+### Setup
+
+Run `backend/sql/001_strategies.sql` manually in the Supabase SQL editor. It creates
+the strategy, paper-trade, and veto-log tables with row-level security enabled and
+no public policies. Set the existing `HERCULES_TOKEN` plus `SUPABASE_URL` and
+`SUPABASE_SERVICE_ROLE_KEY` on the backend service. The service-role key stays
+server-side.
+
+### API
+
+All strategy routes require `X-Hercules-Token`.
+
+- `GET/POST /api/strategies`; `GET /api/strategies/{id}`
+- `GET/POST /api/paper-trades`; `PATCH /api/paper-trades/{id}` (status and/or result)
+- `POST /api/veto-log`; `GET /api/veto-log?since=YYYY-MM-DD`
+- `GET /api/strategies/{id}/stats` — closed count, win rate, average net result,
+  expectancy, and max drawdown. Net result subtracts each trade's `cost_pct`.
+- `POST /api/strategies/{id}/promote` — requires 30 closed trades, expectancy
+  greater than 0%, and max drawdown below 6%; passing creates an approval request
+  and sets the strategy to `pending_approval`.
+- `GET /api/strategies/{id}/prop-check` — replays recorded closed trades against
+  Stampede Classic 10K rules, using 1% default fixed risk per trade.
+
+The prop check is a local calculation only. `/health` includes the `strategies`
+integration flag when all three Supabase tables are reachable.
