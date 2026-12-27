@@ -453,11 +453,17 @@ def anyio_backend():
 
 # ── health ─────────────────────────────────────────────────────────────────
 def test_health_flags(client, env, monkeypatch):
+    async def strategy_tables_reachable():
+        return True
+
+    monkeypatch.setattr(hos.strategy_api, "strategy_tables_reachable", strategy_tables_reachable)
     r = client.get("/health")
     assert r.status_code == 200
     integ = r.json()["integrations"]
     assert integ["stripe_webhook"] is True and integ["supabase_invite"] is True
+    assert integ["strategies"] is True
     monkeypatch.setattr(ss, "STRIPE_WEBHOOK_SECRET", "")
     monkeypatch.setattr(ss, "SUPABASE_SERVICE_ROLE_KEY", "")
     integ = client.get("/health").json()["integrations"]
     assert integ["stripe_webhook"] is False and integ["supabase_invite"] is False
+    assert integ["strategies"] is True

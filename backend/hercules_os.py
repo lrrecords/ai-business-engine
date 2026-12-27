@@ -29,7 +29,7 @@ import os
 import re
 import uuid
 from datetime import datetime, timezone
-from typing import Literal, Optional
+from typing import Awaitable, Callable, Literal, Optional
 
 import httpx
 from fastapi import Depends, FastAPI, Header, HTTPException, Request
@@ -39,6 +39,7 @@ from pydantic import BaseModel, Field
 
 import stripe_sales
 from octobot_client import OctoBotClient
+import strategy_api
 
 VERSION = "0.3.0"
 
@@ -71,7 +72,7 @@ app = FastAPI(title="Hercules OS", version=VERSION)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=ALLOWED_ORIGINS,
-    allow_methods=["GET", "POST", "OPTIONS"],
+    allow_methods=["GET", "POST", "PATCH", "OPTIONS"],
     allow_headers=["Content-Type", "X-Hercules-Token"],
 )
 
@@ -79,10 +80,17 @@ app.add_middleware(
 # Move to Supabase/Redis when approvals need to outlive a restart.
 APPROVALS: dict[str, dict] = {}
 OCTOBOT = OctoBotClient(OCTOBOT_URL, OCTOBOT_PASSWORD)
+DECISION_HANDLERS: dict[str, Callable[[dict, str], Awaitable[None]]] = {}
 
 
 def now_iso() -> str:
     return datetime.now(timezone.utc).isoformat()
+
+
+def register_decision_handler(
+    action_type: str, handler: Callable[[dict, str], Awaitable[None]]
+) -> None:
+    DECISION_HANDLERS[action_type] = handler
 
 
 # ── Auth helpers ───────────────────────────────────────────────────────────
@@ -106,7 +114,7 @@ def check_sig(approval_id: str, decision: str, sig: str) -> None:
 
 # ── Health ─────────────────────────────────────────────────────────────────
 @app.get("/health")
-def health():
+async def health():
     return {
         "status": "ok",
         "service": "hercules-os",
@@ -119,6 +127,7 @@ def health():
             "signed_links": bool(HMAC_SECRET),
             "n8n_forward": bool(N8N_DECISION_WEBHOOK),
             "octobot": OCTOBOT.configured,
+            "strategies": await strategy_api.strategy_tables_reachable(),
             "stripe_webhook": bool(stripe_sales.STRIPE_WEBHOOK_SECRET),
             "supabase_invite": bool(stripe_sales.SUPABASE_URL and stripe_sales.SUPABASE_SERVICE_ROLE_KEY),
         },
@@ -237,18 +246,19 @@ def list_approvals(status: Optional[str] = None):
     return {"count": len(items), "items": items}
 
 
-async def create_approval_record(fields: dict, action: Optional[dict] = None) -> dict:
+async def create_approval_record(body: dict, action: dict | None = None) -> dict:
     """The one code path that creates approvals. `action` is internal only:
     the public API can't set it, because ApprovalIn has no such field."""
+    approval_body = ApprovalIn(**body)
     a = {
         "id": uuid.uuid4().hex[:12],
-        **ApprovalIn(**fields).model_dump(),
+        **approval_body.model_dump(),
         "status": "pending",
         "created_at": now_iso(),
         "decided_at": None,
         "history": [{"at": now_iso(), "event": "created"}],
     }
-    if action:
+    if action is not None:
         a["action"] = action
     APPROVALS[a["id"]] = a
     a["ntfy"] = await push_ntfy(a)
@@ -276,11 +286,14 @@ async def apply_decision(approval_id: str, d: str, sig: str) -> dict:
         raise HTTPException(404, "Approval not found (server may have restarted)")
     if a["status"] != "pending":  # idempotent — second tap does nothing
         return a
-    a["status"] = "approved" if d == "approve" else "rejected"
-    a["decided_at"] = now_iso()
-    a["history"].append({"at": a["decided_at"], "event": a["status"], "via": "ntfy"})
-    action = a.get("action") or {}
-    action_type = action.get("type")
+    action_type = (a.get("action") or {}).get("type")
+    handler = DECISION_HANDLERS.get(action_type)
+    if handler:
+        await handler(a, d)
+    else:
+        a["status"] = "approved" if d == "approve" else "rejected"
+        a["decided_at"] = now_iso()
+        a["history"].append({"at": a["decided_at"], "event": a["status"], "via": "ntfy"})
     handler = ON_APPROVE.get(action_type) if a["status"] == "approved" else None
     if handler:
         try:
@@ -319,3 +332,7 @@ async def decide_post(approval_id: str, d: str, sig: str):
 async def trading_snapshot(refresh: bool = False):
     """Bot status, open orders/positions, recent trades and paper P&L. Read-only, cached 60s."""
     return await OCTOBOT.snapshot(force=refresh)
+
+
+app.include_router(strategy_api.router)
+register_decision_handler("strategy_promotion", strategy_api.strategy_promotion_decision)
