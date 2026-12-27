@@ -138,7 +138,7 @@ Expected: FAIL because the router and endpoints are not registered.
 
 - [ ] **Step 3: Implement service-role PostgREST access**
 
-In `strategy_api.py`, define an `APIRouter`, a lazy `_hos()` import, and a `require_strategy_token` dependency that delegates to `hercules_os.require_token`. Read `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` from the backend environment. Implement one async request helper for `/rest/v1/{table}` using `apikey` and bearer headers; omit secrets from errors and return HTTP 503 for missing settings or upstream connection failure and HTTP 502 for non-success PostgREST responses. Never log request headers.
+In `strategy_api.py`, define an `APIRouter`, a lazy `_hos()` import, and a `require_strategy_token` dependency that delegates to `hercules_os.require_token`. Read `STRATEGY_SUPABASE_URL` and `STRATEGY_SUPABASE_SECRET_KEY` from the backend environment without falling back to other projects' settings. Implement one async request helper for `/rest/v1/{table}` using an `apikey` header and a bearer header only for JWT-shaped keys; omit secrets from errors and return HTTP 503 for missing settings or upstream connection failure and HTTP 502 for non-success PostgREST responses. Never log request headers.
 
 - [ ] **Step 4: Add protected CRUD, stats, and replay endpoints**
 
@@ -203,7 +203,7 @@ Make `/health` await a bounded service-role `GET /rest/v1/{table}?select=id&limi
 
 - [ ] **Step 3: Document setup, safety, and endpoint contracts**
 
-Update the README with the manual SQL execution path, existing required variables (`HERCULES_TOKEN`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`), all new routes and methods, promotion thresholds, prop-check's local replay semantics, configurable 1% default risk, and the explicit paper-only/no-live-orders boundary.
+Update the README with the manual SQL execution path, required variables (`HERCULES_TOKEN`, `STRATEGY_SUPABASE_URL`, `STRATEGY_SUPABASE_SECRET_KEY`), all new routes and methods, promotion thresholds, prop-check's local replay semantics, configurable 1% default risk, and the explicit paper-only/no-live-orders boundary.
 
 - [ ] **Step 4: Run all backend tests**
 

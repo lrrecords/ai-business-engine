@@ -15,8 +15,8 @@ import prop_rules
 import strategy_metrics
 
 
-SUPABASE_URL = os.getenv("SUPABASE_URL", "").rstrip("/")
-SUPABASE_SERVICE_ROLE_KEY = os.getenv("SUPABASE_SERVICE_ROLE_KEY", "")
+STRATEGY_SUPABASE_URL = os.getenv("STRATEGY_SUPABASE_URL", "").rstrip("/")
+STRATEGY_SUPABASE_SECRET_KEY = os.getenv("STRATEGY_SUPABASE_SECRET_KEY", "")
 
 
 def _hos():
@@ -90,8 +90,8 @@ class VetoCreate(BaseModel):
 
 
 async def _request(method: str, table: str, *, params: dict | None = None, json: dict | None = None) -> list[dict]:
-    url = SUPABASE_URL
-    key = SUPABASE_SERVICE_ROLE_KEY
+    url = STRATEGY_SUPABASE_URL
+    key = STRATEGY_SUPABASE_SECRET_KEY
     if not url or not key:
         raise HTTPException(503, "Supabase is not configured")
     headers = {"apikey": key, "Prefer": "return=representation"}

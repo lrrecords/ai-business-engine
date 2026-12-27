@@ -46,7 +46,8 @@ and the target dates. Only recorded outcomes are replayed.
 
 ## Operations, failure behavior, and health
 
-Supabase requests use the existing Supabase URL and service-role key configuration.
+Supabase requests use the dedicated strategy project URL and secret-key configuration,
+without falling back to another project's settings.
 Missing configuration or PostgREST failures are surfaced as service errors on
 API operations without disclosing credentials. `/health` probes all three tables
 and exposes a boolean strategy-table availability indicator without exposing

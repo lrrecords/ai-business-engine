@@ -71,9 +71,11 @@ with any broker, exchange, or prop firm.
 
 Run `backend/sql/001_strategies.sql` manually in the Supabase SQL editor. It creates
 the strategy, paper-trade, and veto-log tables with row-level security enabled and
-no public policies. Set the existing `HERCULES_TOKEN` plus `SUPABASE_URL` and
-`SUPABASE_SERVICE_ROLE_KEY` on the backend service. This variable accepts either
-the legacy JWT service-role key or a new `sb_secret_` key. The key stays server-side.
+no public policies. Set the existing `HERCULES_TOKEN` plus `STRATEGY_SUPABASE_URL`
+and `STRATEGY_SUPABASE_SECRET_KEY` on the backend service. The strategy key accepts
+either a legacy JWT service-role key or a new `sb_secret_` key and stays server-side.
+The strategy pipeline does not fall back to `SUPABASE_URL` or
+`SUPABASE_SERVICE_ROLE_KEY`, which may identify a different project.
 
 ### API
 

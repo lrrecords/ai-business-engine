@@ -1,6 +1,10 @@
 """Protected paper strategy API tests; no Supabase network access."""
 
 import asyncio
+import os
+import subprocess
+import sys
+
 import httpx
 import pytest
 from fastapi import HTTPException
@@ -32,8 +36,8 @@ def store(monkeypatch):
     monkeypatch.setattr(hos, "N8N_DECISION_WEBHOOK", "")
     monkeypatch.setattr(hos, "APPROVALS", {})
     strategy_api.ACTIVE_STRATEGY_APPROVALS.clear()
-    monkeypatch.setattr(strategy_api, "SUPABASE_URL", "https://example.supabase.co")
-    monkeypatch.setattr(strategy_api, "SUPABASE_SERVICE_ROLE_KEY", SECRET)
+    monkeypatch.setattr(strategy_api, "STRATEGY_SUPABASE_URL", "https://example.supabase.co")
+    monkeypatch.setattr(strategy_api, "STRATEGY_SUPABASE_SECRET_KEY", SECRET)
     data = {
         "strategies": [{"id": STRATEGY_ID, "name": "Test", "rules": {}, "status": "idea"}],
         "paper_trades": [TRADE.copy()],
@@ -72,6 +76,60 @@ def client(store):
     return TestClient(hos.app)
 
 
+@pytest.mark.parametrize("missing", ["both", "url", "key", "none"])
+def test_strategy_supabase_environment_is_isolated(missing):
+    env = os.environ.copy()
+    env["SUPABASE_URL"] = "https://other-project.invalid"
+    env["SUPABASE_SERVICE_ROLE_KEY"] = "old-test-key"
+    env["STRATEGY_SUPABASE_URL"] = "https://strategy-project.invalid"
+    env["STRATEGY_SUPABASE_SECRET_KEY"] = "sb_secret_fake"
+    env["HERCULES_TOKEN"] = TOKEN
+    env["TEST_MISSING"] = missing
+    if missing in ("both", "url"):
+        env.pop("STRATEGY_SUPABASE_URL")
+    if missing in ("both", "key"):
+        env.pop("STRATEGY_SUPABASE_SECRET_KEY")
+
+    script = """
+import os
+import httpx
+from fastapi.testclient import TestClient
+import hercules_os as hos
+import strategy_api
+
+requests = []
+original = httpx.AsyncClient
+def handle(request):
+    requests.append(request)
+    return httpx.Response(200, json=[])
+strategy_api.httpx.AsyncClient = lambda **kwargs: original(
+    transport=httpx.MockTransport(handle), **kwargs
+)
+client = TestClient(hos.app)
+response = client.get("/api/strategies", headers={"X-Hercules-Token": "test-token"})
+health = client.get("/health")
+if os.environ["TEST_MISSING"] == "none":
+    assert response.status_code == 200
+    assert health.json()["integrations"]["strategies"] is True
+    assert len(requests) == 4
+    assert all(str(request.url).startswith("https://strategy-project.invalid/") for request in requests)
+    assert all(request.headers["apikey"] == "sb_secret_fake" for request in requests)
+    assert all("authorization" not in request.headers for request in requests)
+else:
+    assert response.status_code == 503
+    assert health.json()["integrations"]["strategies"] is False
+    assert not requests
+assert "old-test-key" not in response.text
+assert "sb_secret_fake" not in response.text
+assert "old-test-key" not in health.text
+assert "sb_secret_fake" not in health.text
+"""
+    result = subprocess.run([sys.executable, "-c", script], env=env, capture_output=True, text=True)
+    assert result.returncode == 0, result.stderr
+    assert "old-test-key" not in result.stderr
+    assert "sb_secret_fake" not in result.stderr
+
+
 @pytest.mark.parametrize(
     ("service_role_key", "expected_authorization"),
     [
@@ -84,8 +142,8 @@ def test_health_probes_all_strategy_tables_without_leaking_config(
     monkeypatch, caplog, service_role_key, expected_authorization
 ):
     url = "https://health-test.supabase.invalid"
-    monkeypatch.setattr(strategy_api, "SUPABASE_URL", url)
-    monkeypatch.setattr(strategy_api, "SUPABASE_SERVICE_ROLE_KEY", service_role_key)
+    monkeypatch.setattr(strategy_api, "STRATEGY_SUPABASE_URL", url)
+    monkeypatch.setattr(strategy_api, "STRATEGY_SUPABASE_SECRET_KEY", service_role_key)
     requests = []
     original = httpx.AsyncClient
 
@@ -118,11 +176,11 @@ def test_health_probes_all_strategy_tables_without_leaking_config(
     assert service_role_key not in caplog.text and url not in caplog.text
 
 
-@pytest.mark.parametrize("missing", ["SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY"])
+@pytest.mark.parametrize("missing", ["STRATEGY_SUPABASE_URL", "STRATEGY_SUPABASE_SECRET_KEY"])
 def test_health_strategy_tables_missing_config(monkeypatch, missing, caplog):
     url = "https://health-test.supabase.invalid"
-    monkeypatch.setattr(strategy_api, "SUPABASE_URL", url)
-    monkeypatch.setattr(strategy_api, "SUPABASE_SERVICE_ROLE_KEY", SECRET)
+    monkeypatch.setattr(strategy_api, "STRATEGY_SUPABASE_URL", url)
+    monkeypatch.setattr(strategy_api, "STRATEGY_SUPABASE_SECRET_KEY", SECRET)
     monkeypatch.setattr(strategy_api, missing, "")
     response = TestClient(hos.app).get("/health")
 
@@ -135,8 +193,8 @@ def test_health_strategy_tables_missing_config(monkeypatch, missing, caplog):
 @pytest.mark.parametrize("failed_table", ["strategies", "paper_trades", "veto_log"])
 def test_health_strategy_table_failure(monkeypatch, failed_table, caplog):
     url = "https://health-test.supabase.invalid"
-    monkeypatch.setattr(strategy_api, "SUPABASE_URL", url)
-    monkeypatch.setattr(strategy_api, "SUPABASE_SERVICE_ROLE_KEY", SECRET)
+    monkeypatch.setattr(strategy_api, "STRATEGY_SUPABASE_URL", url)
+    monkeypatch.setattr(strategy_api, "STRATEGY_SUPABASE_SECRET_KEY", SECRET)
     original = httpx.AsyncClient
 
     def handle(request):
@@ -156,8 +214,8 @@ def test_health_strategy_table_failure(monkeypatch, failed_table, caplog):
 
 def test_health_strategy_connection_failure_is_safe(monkeypatch, caplog):
     url = "https://health-test.supabase.invalid"
-    monkeypatch.setattr(strategy_api, "SUPABASE_URL", url)
-    monkeypatch.setattr(strategy_api, "SUPABASE_SERVICE_ROLE_KEY", SECRET)
+    monkeypatch.setattr(strategy_api, "STRATEGY_SUPABASE_URL", url)
+    monkeypatch.setattr(strategy_api, "STRATEGY_SUPABASE_SECRET_KEY", SECRET)
     original = httpx.AsyncClient
 
     def handle(request):
@@ -347,14 +405,14 @@ def test_unknown_trade_is_404(client):
 
 def test_postgrest_errors_are_explicit_and_never_leak_secret(monkeypatch):
     monkeypatch.setattr(hos, "HERCULES_TOKEN", TOKEN)
-    monkeypatch.setattr(strategy_api, "SUPABASE_URL", "")
-    monkeypatch.setattr(strategy_api, "SUPABASE_SERVICE_ROLE_KEY", SECRET)
+    monkeypatch.setattr(strategy_api, "STRATEGY_SUPABASE_URL", "")
+    monkeypatch.setattr(strategy_api, "STRATEGY_SUPABASE_SECRET_KEY", SECRET)
     client = TestClient(hos.app)
     response = client.get("/api/strategies", headers=HEADERS)
     assert response.status_code == 503
     assert SECRET not in response.text
 
-    monkeypatch.setattr(strategy_api, "SUPABASE_URL", "https://example.supabase.co")
+    monkeypatch.setattr(strategy_api, "STRATEGY_SUPABASE_URL", "https://example.supabase.co")
     original = httpx.AsyncClient
 
     def use_transport(handler):
@@ -380,8 +438,8 @@ def test_postgrest_errors_are_explicit_and_never_leak_secret(monkeypatch):
 
 def test_invalid_supabase_url_does_not_expose_config(monkeypatch):
     monkeypatch.setattr(hos, "HERCULES_TOKEN", TOKEN)
-    monkeypatch.setattr(strategy_api, "SUPABASE_URL", "https://[invalid")
-    monkeypatch.setattr(strategy_api, "SUPABASE_SERVICE_ROLE_KEY", SECRET)
+    monkeypatch.setattr(strategy_api, "STRATEGY_SUPABASE_URL", "https://[invalid")
+    monkeypatch.setattr(strategy_api, "STRATEGY_SUPABASE_SECRET_KEY", SECRET)
     response = TestClient(hos.app).get("/api/strategies", headers=HEADERS)
     assert response.status_code == 503
     assert SECRET not in response.text
@@ -390,8 +448,8 @@ def test_invalid_supabase_url_does_not_expose_config(monkeypatch):
 @pytest.mark.parametrize("body", [b"not json", b'{"detail": "bad"}'])
 def test_invalid_postgrest_response_is_not_success(monkeypatch, body):
     monkeypatch.setattr(hos, "HERCULES_TOKEN", TOKEN)
-    monkeypatch.setattr(strategy_api, "SUPABASE_URL", "https://example.supabase.co")
-    monkeypatch.setattr(strategy_api, "SUPABASE_SERVICE_ROLE_KEY", SECRET)
+    monkeypatch.setattr(strategy_api, "STRATEGY_SUPABASE_URL", "https://example.supabase.co")
+    monkeypatch.setattr(strategy_api, "STRATEGY_SUPABASE_SECRET_KEY", SECRET)
     original = httpx.AsyncClient
     monkeypatch.setattr(strategy_api.httpx, "AsyncClient", lambda **kwargs: original(
         transport=httpx.MockTransport(lambda request: httpx.Response(200, content=body)), **kwargs))
